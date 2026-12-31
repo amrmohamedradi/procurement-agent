@@ -99,9 +99,32 @@ jobs:
       - if: failure()
         run: docker logs app
 
-  # Last, so a new version never reaches the demo before its tables do. The host waits for this check.
+  # A new version reaches the site only after every test passed and its tables exist.
   demo:
     needs: [test, screens, container]
     if: github.event_name == 'push'
     uses: ./.github/workflows/demo.yml
     secrets: inherit
+
+  deploy:
+    needs: demo
+    if: vars.AZURE_APP != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # the image is public on GitHub's registry
+      id-token: write # signs in to Azure without a stored password
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker build -t $IMAGE --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} . && docker push $IMAGE
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az containerapp update --name ${{ vars.AZURE_APP }} --resource-group ${{ vars.AZURE_GROUP }} --image $IMAGE --output none
+      - run: curl -fsS --retry 20 --retry-delay 5 --retry-all-errors ${{ vars.DEMO_URL }}/health

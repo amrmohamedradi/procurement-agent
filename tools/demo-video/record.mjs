@@ -7,9 +7,8 @@ import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-const { chromium } = await import(pathToFileURL(createRequire(resolve('package.json')).resolve('playwright')).href)
+const { chromium } = createRequire(resolve('package.json'))('playwright')
 const [address, output, ffmpeg = 'ffmpeg'] = process.argv.slice(2)
 mkdirSync(join(output, 'frames'), { recursive: true })
 const size = { width: 1280, height: 720 }
@@ -121,7 +120,6 @@ try {
   await show(run)
   await run.click()
   await wait('The assistant reads both messages', () => page.getByRole('row').filter({ hasText: 'Saeed' }).first().waitFor())
-  await run.or(page.getByText('Waiting for the manager to decide')).first().waitFor()
   await page.waitForFunction(() => !document.querySelector('[aria-busy=true]'))
   await show(row('Nour'))
   await say('The clear quote is saved. The attack is not obeyed: it waits for a person.', 5)

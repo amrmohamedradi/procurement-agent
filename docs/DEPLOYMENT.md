@@ -2,17 +2,17 @@
 
 | Part | Where | Cost |
 |---|---|---|
-| Website and API, one Docker image | Render, free plan, Frankfurt | 0 |
+| Website and API, one Docker image | Azure Container Apps | 0 within the monthly free grant |
 | PostgreSQL | Neon, free plan, Frankfurt | 0 |
 | Tables, demo data, nightly reset | GitHub Actions (`demo.yml`) | 0 |
 
-Render's own free database is deleted after 30 days, so the database is on Neon.
+We first chose Render. From an Egyptian home network its free sites (`*.onrender.com`) did not open at all, and that is where the visitors are.
 
 ## What happens on a push to `main`
 
 1. CI runs the tests, then builds the image and starts it the way the host does.
 2. `demo.yml` empties the demo database, creates the tables and adds fresh data.
-3. Render sees that all checks passed, and builds and starts the new version.
+3. The image goes to GitHub's registry, and Azure starts it. GitHub signs in to Azure with a short-lived token (OIDC), so no Azure password is stored anywhere.
 
 `demo.yml` also runs every night, because demo quotes expire after a few days.
 
@@ -36,11 +36,12 @@ So a break-in through the website still cannot switch off row-level security or 
 
 1. Neon: create a project in Frankfurt with PostgreSQL 17. Copy the **direct** connection, not the pooled one: the app sets the contractor on the connection, and a shared pool can hand that connection to another request.
 2. GitHub: add the two secrets as .NET connection strings (`Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull;GSS Encryption Mode=Disable`). For the app login choose a new name and a long random password. Set the variable `DEMO_ENABLED` to `true`, then run "Demo database".
-3. Render: New > Blueprint, choose this repository. It asks for `ConnectionStrings__App` and `Gemini__ApiKey`.
+3. Azure, once, with the Azure CLI. `tools/azure-setup.sh` creates the app and an identity that only this repository's `main` branch can use. It prints the variables to add in GitHub.
 
 ## Limits
 
-- After 15 quiet minutes the site sleeps. The next visit waits about a minute.
+- After 5 quiet minutes the site sleeps, which keeps it free. The next visit waits while it starts.
+- The Azure student subscription must be renewed every year.
 - All visitors share one free Gemini key. When it is busy, a person fills in the form, as designed.
 - Visitors see what others write or upload until the nightly reset.
 - GitHub stops scheduled jobs after 60 days without a commit. Start "Demo database" by hand to wake it.
