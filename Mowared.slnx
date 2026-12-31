@@ -8,5 +8,9 @@
   <Folder Name="/tests/">
     <Project Path="tests/Mowared.Domain.Tests/Mowared.Domain.Tests.csproj" />
     <Project Path="tests/Mowared.Integration.Tests/Mowared.Integration.Tests.csproj" />
+    <Project Path="tests/Mowared.Reading.Tests/Mowared.Reading.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Mowared.Evaluation/Mowared.Evaluation.csproj" />
   </Folder>
 </Solution>

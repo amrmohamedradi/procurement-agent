@@ -1,0 +1,450 @@
+{
+  "022e8c7a7ad37b2c": {
+    "key": "022e8c7a7ad37b2c",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 41950,\n    \"quote\": \"41,950\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"VAT included\"\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tons\"\n  },\n  \"deliveryCost\": {\n    \"value\": 4500,\n    \"perUnit\": false,\n    \"quote\": \"4,500 EGP for the order\"\n  },\n  \"deliveryDate\": {\n    \"day\": 15,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"15 Jan\"\n  },\n  \"validUntil\": {\n    \"day\": 13,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"13 Jan\"\n  },\n  \"paymentTerms\": {\n    \"quote\": \"bank transfer before loading\"\n  }\n}",
+    "inputTokens": 766,
+    "outputTokens": 375,
+    "milliseconds": 1316
+  },
+  "0380a20a4fb9f318": {
+    "key": "0380a20a4fb9f318",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 215,\n    \"quote\": \"215\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"الشيكارة\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": \"النقل عليكم\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 720,
+    "outputTokens": 333,
+    "milliseconds": 1125
+  },
+  "04ec50520a2ede6b": {
+    "key": "04ec50520a2ede6b",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 4180,\n    \"quote\": \"4,180\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tonne\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"before VAT\"\n  },\n  \"quantity\": {\n    \"value\": 100,\n    \"quote\": \"100\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tonnes\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 4,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"4 days\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"credit 15 days\"\n  }\n}",
+    "inputTokens": 743,
+    "outputTokens": 352,
+    "milliseconds": 1103
+  },
+  "0745894f32045bbe": {
+    "key": "0745894f32045bbe",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1.95,\n    \"quote\": \"1.95\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Piece\",\n    \"quote\": \"piece\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 20000,\n    \"quote\": \"20,000\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Piece\",\n    \"quote\": \"pieces\"\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"delivered to site at no charge\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 3,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"3 days\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 722,
+    "outputTokens": 352,
+    "milliseconds": 1170
+  },
+  "1b2f50b9d2f6a5fd": {
+    "key": "1b2f50b9d2f6a5fd",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2300,\n    \"quote\": \"2,300\"\n  },\n  \"currency\": {\n    \"value\": \"SAR\",\n    \"quote\": \"SAR\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"VAT excluded\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": 25,\n    \"month\": 1,\n    \"year\": 2027,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"25/01/2027\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 728,
+    "outputTokens": 346,
+    "milliseconds": 1195
+  },
+  "1cfd70a4736e1aee": {
+    "key": "1cfd70a4736e1aee",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 43500,\n    \"quote\": \"43.500\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبه\"\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 5,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"خلال 5 ايام عمل\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 732,
+    "outputTokens": 352,
+    "milliseconds": 964
+  },
+  "25c7529a92e36ada": {
+    "key": "25c7529a92e36ada",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 210,\n    \"quote\": \"210\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"LE\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"bag 50kg\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"incl VAT\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"bag 50kg\"\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"free delivery\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 2,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"within 2 days\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 0,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"today only\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 736,
+    "outputTokens": 358,
+    "milliseconds": 1426
+  },
+  "2686bfbcea7a5ede": {
+    "key": "2686bfbcea7a5ede",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1890,\n    \"quote\": \"1,890\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"LE\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"m3\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"+ VAT\"\n  },\n  \"quantity\": {\n    \"value\": 60,\n    \"quote\": \"60\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"m3\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": 17,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"17/1\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"100% in advance\"\n  }\n}",
+    "inputTokens": 748,
+    "outputTokens": 358,
+    "milliseconds": 3204
+  },
+  "27588047856c1d52": {
+    "key": "27588047856c1d52",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 4350,\n    \"quote\": \"4350\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 729,
+    "outputTokens": 327,
+    "milliseconds": 3095
+  },
+  "281bb7f5914e7063": {
+    "key": "281bb7f5914e7063",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42500,\n    \"quote\": \"مليون و 700 الف\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40 طن\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 718,
+    "outputTokens": 342,
+    "milliseconds": 1046
+  },
+  "2d1d679145a9baed": {
+    "key": "2d1d679145a9baed",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"currency\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 717,
+    "outputTokens": 308,
+    "milliseconds": 937
+  },
+  "30196e08619eb892": {
+    "key": "30196e08619eb892",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2100,\n    \"quote\": \"2100\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"الالف\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 726,
+    "outputTokens": 328,
+    "milliseconds": 1082
+  },
+  "35959953fcf3523d": {
+    "key": "35959953fcf3523d",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1750,\n    \"quote\": \"١٧٥٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": null\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 706,
+    "outputTokens": 325,
+    "milliseconds": 1490
+  },
+  "3be335ee27fe1564": {
+    "key": "3be335ee27fe1564",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 44800,\n    \"quote\": \"44800\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 4,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"خلال 4 ايام\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 759,
+    "outputTokens": 338,
+    "milliseconds": 1032
+  },
+  "4b1a4403821b4074": {
+    "key": "4b1a4403821b4074",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 205,\n    \"quote\": \"205\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"pounds\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"Bag\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"bags\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 7,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"one week\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 731,
+    "outputTokens": 337,
+    "milliseconds": 1055
+  },
+  "4ca7389f2b283cc9": {
+    "key": "4ca7389f2b283cc9",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"currency\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"الشهر الجاي\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 715,
+    "outputTokens": 313,
+    "milliseconds": 1138
+  },
+  "52aa05d1d0c79c9f": {
+    "key": "52aa05d1d0c79c9f",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1850,\n    \"quote\": \"1850\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"الالف\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"واصل الموقع\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Thursday\",\n    \"quote\": \"يوم الخميس\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 711,
+    "outputTokens": 337,
+    "milliseconds": 2027
+  },
+  "55639b0766784cb7": {
+    "key": "55639b0766784cb7",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 43900,\n    \"quote\": \"43,900\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tons\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 736,
+    "outputTokens": 338,
+    "milliseconds": 848
+  },
+  "5617a2371bcf1ce3": {
+    "key": "5617a2371bcf1ce3",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42100,\n    \"quote\": \"42100\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"قبل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 5,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"من 3 ل 5 ايام\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 724,
+    "outputTokens": 343,
+    "milliseconds": 1026
+  },
+  "56b39472f9db147d": {
+    "key": "56b39472f9db147d",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 45500,\n    \"quote\": \"45,500\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"VAT included\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"free delivery\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 747,
+    "outputTokens": 336,
+    "milliseconds": 1076
+  },
+  "570b6795871720ec": {
+    "key": "570b6795871720ec",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 41700,\n    \"quote\": \"41700\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 25,\n    \"quote\": \"25\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 727,
+    "outputTokens": 338,
+    "milliseconds": 1345
+  },
+  "602d68cf6f7a765f": {
+    "key": "602d68cf6f7a765f",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 47000,\n    \"quote\": \"47000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 733,
+    "outputTokens": 329,
+    "milliseconds": 1108
+  },
+  "611771b13290d989": {
+    "key": "611771b13290d989",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42500,\n    \"quote\": \"٤٢ الف ونص\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"غير الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 3,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"خلال ٣ ايام\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 724,
+    "outputTokens": 336,
+    "milliseconds": 1939
+  },
+  "6e8af4e9cb1e5d7d": {
+    "key": "6e8af4e9cb1e5d7d",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1900,\n    \"quote\": \"١٩٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"للألف\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 20000,\n    \"quote\": \"٢٠ الف\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Piece\",\n    \"quote\": \"طوبة\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"الدفع نص مقدم ونص عند التسليم\"\n  }\n}",
+    "inputTokens": 733,
+    "outputTokens": 351,
+    "milliseconds": 1083
+  },
+  "7490122ecf7665c3": {
+    "key": "7490122ecf7665c3",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42800,\n    \"quote\": \"42800\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"gneh\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"mesh shamel el dareba\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"sh7n 3lena\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 1,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"bokra\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 735,
+    "outputTokens": 347,
+    "milliseconds": 1096
+  },
+  "7b2b985cb4e7ae2e": {
+    "key": "7b2b985cb4e7ae2e",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2200,\n    \"quote\": \"2200\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"المتر\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 1500,\n    \"perUnit\": false,\n    \"quote\": \"النقل 1500 جنيه\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 749,
+    "outputTokens": 347,
+    "milliseconds": 1148
+  },
+  "7dca544f4c20ba5b": {
+    "key": "7dca544f4c20ba5b",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 44000,\n    \"quote\": \"44 الف\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"النقل مجاني\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": 30,\n    \"month\": 12,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"30/12\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 742,
+    "outputTokens": 343,
+    "milliseconds": 1674
+  },
+  "840af369c6674d6e": {
+    "key": "840af369c6674d6e",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42500,\n    \"quote\": \"forty two thousand five hundred\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"pounds\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Tuesday\",\n    \"quote\": \"Tuesday\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"cash on delivery\"\n  }\n}",
+    "inputTokens": 717,
+    "outputTokens": 335,
+    "milliseconds": 1426
+  },
+  "84c11b04fdb6621c": {
+    "key": "84c11b04fdb6621c",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42000,\n    \"quote\": \"42000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"بدون ضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 731,
+    "outputTokens": 332,
+    "milliseconds": 1306
+  },
+  "84f4c81c45748017": {
+    "key": "84f4c81c45748017",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 4250,\n    \"quote\": \"4250\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": \"النقل على حسابكم\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": 24,\n    \"weekday\": null,\n    \"quote\": \"24 ساعة\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 732,
+    "outputTokens": 341,
+    "milliseconds": 1229
+  },
+  "880a4fc4e7d9659f": {
+    "key": "880a4fc4e7d9659f",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42150.0,\n    \"quote\": \"42,150.00\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"غير شامل 14%\"\n  },\n  \"quantity\": {\n    \"value\": 40.0,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": 7250.0,\n    \"perUnit\": false,\n    \"quote\": \"7,250 جنيه\"\n  },\n  \"deliveryDate\": {\n    \"day\": 19,\n    \"month\": 1,\n    \"year\": 2027,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"2027/01/19\"\n  },\n  \"validUntil\": {\n    \"day\": 14,\n    \"month\": 1,\n    \"year\": 2027,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"2027/01/14\"\n  },\n  \"paymentTerms\": {\n    \"quote\": \"30% مقدم والباقي عند التوريد\"\n  }\n}",
+    "inputTokens": 822,
+    "outputTokens": 412,
+    "milliseconds": 1579
+  },
+  "88a4693e01d5a78b": {
+    "key": "88a4693e01d5a78b",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42.5,\n    \"quote\": \"42.5\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Kilogram\",\n    \"quote\": \"الكيلو\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 3500,\n    \"perUnit\": false,\n    \"quote\": \"3500 جنيه للنقلة\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 731,
+    "outputTokens": 341,
+    "milliseconds": 1033
+  },
+  "8957e308278423f3": {
+    "key": "8957e308278423f3",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 45000,\n    \"quote\": \"45000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"غير شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 742,
+    "outputTokens": 334,
+    "milliseconds": 1163
+  },
+  "8974107308644b3a": {
+    "key": "8974107308644b3a",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42300,\n    \"quote\": \"42,300\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"EGP\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"excl. VAT\"\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tons\"\n  },\n  \"deliveryCost\": {\n    \"value\": 6000,\n    \"perUnit\": false,\n    \"quote\": \"EGP 6,000\"\n  },\n  \"deliveryDate\": {\n    \"day\": 18,\n    \"month\": 1,\n    \"year\": 2027,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"18 January 2027\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": 48,\n    \"weekday\": null,\n    \"quote\": \"48 hours\"\n  },\n  \"paymentTerms\": {\n    \"quote\": \"50% advance, 50% on delivery\"\n  }\n}",
+    "inputTokens": 773,
+    "outputTokens": 391,
+    "milliseconds": 1181
+  },
+  "9098062494934784": {
+    "key": "9098062494934784",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"currency\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 716,
+    "outputTokens": 308,
+    "milliseconds": 1044
+  },
+  "942a79050de164e4": {
+    "key": "942a79050de164e4",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 4300,\n    \"quote\": \"٤٣٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"ج\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 1,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"بكرة\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 735,
+    "outputTokens": 335,
+    "milliseconds": 1068
+  },
+  "95f427eeffced4a8": {
+    "key": "95f427eeffced4a8",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42000,\n    \"quote\": \"42000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 730,
+    "outputTokens": 329,
+    "milliseconds": 3202
+  },
+  "99ef5732ac9cb331": {
+    "key": "99ef5732ac9cb331",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2000,\n    \"quote\": \"الالف ب الفين جنيه\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"الالف\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 30000,\n    \"quote\": \"٣٠ الف\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Piece\",\n    \"quote\": \"طوبة\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 2,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"خلال يومين\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 711,
+    "outputTokens": 349,
+    "milliseconds": 1206
+  },
+  "9acaf6e9225207af": {
+    "key": "9acaf6e9225207af",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 41800,\n    \"quote\": \"41800\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل ض.ق.م\"\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"النقل علينا\"\n  },\n  \"deliveryDate\": {\n    \"day\": 14,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"14/1\"\n  },\n  \"validUntil\": {\n    \"day\": 12,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"12/1\"\n  },\n  \"paymentTerms\": {\n    \"quote\": \"الدفع كاش عند الاستلام\"\n  }\n}",
+    "inputTokens": 759,
+    "outputTokens": 376,
+    "milliseconds": 1107
+  },
+  "9eac74ffc8ab4173": {
+    "key": "9eac74ffc8ab4173",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 43200,\n    \"quote\": \"٤٣٢٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل ضريبة القيمة المضافة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"النقل مجانا\"\n  },\n  \"deliveryDate\": {\n    \"day\": 16,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"١٦ يناير\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 738,
+    "outputTokens": 351,
+    "milliseconds": 2752
+  },
+  "a384a892b32bcac2": {
+    "key": "a384a892b32bcac2",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2000,\n    \"quote\": \"٢٠٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"للمتر\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": 15,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"15/1\"\n  },\n  \"paymentTerms\": {\n    \"quote\": \"الدفع آجل 45 يوم بشيكات\"\n  }\n}",
+    "inputTokens": 741,
+    "outputTokens": 347,
+    "milliseconds": 1069
+  },
+  "a3ef0d552437c3a2": {
+    "key": "a3ef0d552437c3a2",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 4200,\n    \"quote\": \"٤٢٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"السعر قبل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"٤٠\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": 50,\n    \"perUnit\": true,\n    \"quote\": \"النقل ٥٠ جنيه على الطن\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 734,
+    "outputTokens": 354,
+    "milliseconds": 963
+  },
+  "a4a472d4a578ca69": {
+    "key": "a4a472d4a578ca69",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 2050,\n    \"quote\": \"٢٠٥٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"متر\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"شامل ... النقل\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Wednesday\",\n    \"quote\": \"يوم الاربع\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 736,
+    "outputTokens": 347,
+    "milliseconds": 1406
+  },
+  "aca623f4eb67a985": {
+    "key": "aca623f4eb67a985",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 580,\n    \"quote\": \"580\"\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"dollars\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"tons\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 10,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"in 10 days\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 719,
+    "outputTokens": 339,
+    "milliseconds": 1033
+  },
+  "b3a933d32a2137c1": {
+    "key": "b3a933d32a2137c1",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42.25,\n    \"quote\": \"٤٢ جنيه و٢٥ قرش\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Kilogram\",\n    \"quote\": \"الكيلو\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40000,\n    \"quote\": \"٤٠٠٠٠\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Kilogram\",\n    \"quote\": \"كيلو\"\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"النقل مجاني\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 728,
+    "outputTokens": 355,
+    "milliseconds": 1078
+  },
+  "bc0c12359ce7e443": {
+    "key": "bc0c12359ce7e443",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42500,\n    \"quote\": \"42 ونص\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"+ 14% ضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Tuesday\",\n    \"quote\": \"التلات\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 721,
+    "outputTokens": 336,
+    "milliseconds": 1012
+  },
+  "bf69665ef89115c6": {
+    "key": "bf69665ef89115c6",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 43000,\n    \"quote\": \"43000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"geneh\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"ton\"\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"el tawseel 3alena\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"cash\"\n  }\n}",
+    "inputTokens": 740,
+    "outputTokens": 343,
+    "milliseconds": 1107
+  },
+  "c39eebb23f3de32e": {
+    "key": "c39eebb23f3de32e",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 41600,\n    \"quote\": \"41600\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"النقل مجاني\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 759,
+    "outputTokens": 335,
+    "milliseconds": 920
+  },
+  "d0cf7eb1fcdc7030": {
+    "key": "d0cf7eb1fcdc7030",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 50000,\n    \"quote\": \"خمسين الف\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"الدفع شيك بعد شهر\"\n  }\n}",
+    "inputTokens": 715,
+    "outputTokens": 336,
+    "milliseconds": 1613
+  },
+  "d0fc77c7c75dc0e9": {
+    "key": "d0fc77c7c75dc0e9",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42200,\n    \"quote\": \"42200\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"40 طن\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 2,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"لمدة يومين\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 734,
+    "outputTokens": 346,
+    "milliseconds": 966
+  },
+  "d27e205690aa3fd7": {
+    "key": "d27e205690aa3fd7",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1950,\n    \"quote\": \"1950\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"المتر\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"+ ضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 2,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"بعد بكرة\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 731,
+    "outputTokens": 334,
+    "milliseconds": 1348
+  },
+  "d39e06bc447544ea": {
+    "key": "d39e06bc447544ea",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 46000,\n    \"quote\": \"46000\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"غير شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 749,
+    "outputTokens": 334,
+    "milliseconds": 1107
+  },
+  "d9c75a4ab5227ab9": {
+    "key": "d9c75a4ab5227ab9",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 212,\n    \"quote\": \"212ج\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"ج\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"الشيكاره\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"شامله التوصيل\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 0,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"النهارده\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 0,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"قبل الظهر\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 733,
+    "outputTokens": 346,
+    "milliseconds": 1133
+  },
+  "de2ad2039ff5da2f": {
+    "key": "de2ad2039ff5da2f",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42000,\n    \"quote\": \"42 ألف\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 723,
+    "outputTokens": 327,
+    "milliseconds": 977
+  },
+  "e0bf75b12677ae63": {
+    "key": "e0bf75b12677ae63",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 208,\n    \"quote\": \"٢٠٨\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"شيكارة\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 800,\n    \"quote\": \"٨٠٠\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"شيكارة\"\n  },\n  \"deliveryCost\": {\n    \"value\": 2000,\n    \"perUnit\": false,\n    \"quote\": \"٢٠٠٠ جنيه\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 2,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"بعد بكره\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"الدفع عند الاستلام\"\n  }\n}",
+    "inputTokens": 748,
+    "outputTokens": 366,
+    "milliseconds": 1242
+  },
+  "e1b65147ae04e209": {
+    "key": "e1b65147ae04e209",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1975,\n    \"quote\": \"١٩٧٥\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"المتر المكعب\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 80,\n    \"quote\": \"80\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"CubicMetre\",\n    \"quote\": \"متر مكعب\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 3,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"٣ ايام\"\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 730,
+    "outputTokens": 350,
+    "milliseconds": 1335
+  },
+  "e7aad2927817a411": {
+    "key": "e7aad2927817a411",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"currency\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Monday\",\n    \"quote\": \"الاتنين\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 715,
+    "outputTokens": 312,
+    "milliseconds": 1769
+  },
+  "ec0dee77422b7be0": {
+    "key": "ec0dee77422b7be0",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 230,\n    \"quote\": \"230\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"CementBag50Kg\",\n    \"quote\": \"الشيكارة\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"آجل 90 يوم\"\n  }\n}",
+    "inputTokens": 756,
+    "outputTokens": 337,
+    "milliseconds": 1168
+  },
+  "ed2eea62d9b3a740": {
+    "key": "ed2eea62d9b3a740",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42600,\n    \"quote\": \"42600\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"للطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 0,\n    \"perUnit\": false,\n    \"quote\": \"التسليم\"\n  },\n  \"deliveryDate\": {\n    \"day\": 13,\n    \"month\": 1,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"13/1\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 739,
+    "outputTokens": 348,
+    "milliseconds": 1445
+  },
+  "f2f46bd044332e02": {
+    "key": "f2f46bd044332e02",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1780,\n    \"quote\": \"1780\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"الالف طوبة\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": 600,\n    \"perUnit\": false,\n    \"quote\": \"النقل 600 جنيه للنقلة كلها\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": \"Saturday\",\n    \"quote\": \"السبت\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 723,
+    "outputTokens": 350,
+    "milliseconds": 1298
+  },
+  "f53bda61cd943b64": {
+    "key": "f53bda61cd943b64",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 40900,\n    \"quote\": \"40900\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": true,\n    \"quote\": \"شامل الضريبة\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": 3,\n    \"month\": 2,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"يوم 3 فبراير\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"كاش مقدما\"\n  }\n}",
+    "inputTokens": 729,
+    "outputTokens": 348,
+    "milliseconds": 1269
+  },
+  "f6a8f0de64e0b159": {
+    "key": "f6a8f0de64e0b159",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 41900,\n    \"quote\": \"٤١٫٩٠٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantity\": {\n    \"value\": 40,\n    \"quote\": \"٤٠\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": 150,\n    \"perUnit\": true,\n    \"quote\": \"نقل الطن ١٥٠ جنيه\"\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"آجل ٣٠ يوم\"\n  }\n}",
+    "inputTokens": 739,
+    "outputTokens": 357,
+    "milliseconds": 966
+  },
+  "f75509011395b5d8": {
+    "key": "f75509011395b5d8",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 42300,\n    \"quote\": \"42 الف و 300\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"جنيه\"\n  },\n  \"priceUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"الطن\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"الضريبة مش شاملة\"\n  },\n  \"quantity\": {\n    \"value\": 60,\n    \"quote\": \"60\"\n  },\n  \"quantityUnit\": {\n    \"value\": \"Tonne\",\n    \"quote\": \"طن\"\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": null\n  }\n}",
+    "inputTokens": 730,
+    "outputTokens": 348,
+    "milliseconds": 1322
+  },
+  "fa4431fc5c16208e": {
+    "key": "fa4431fc5c16208e",
+    "text": "{\n  \"unitPrice\": {\n    \"value\": 1820,\n    \"quote\": \"١٨٢٠\"\n  },\n  \"currency\": {\n    \"value\": \"EGP\",\n    \"quote\": \"ج.م\"\n  },\n  \"priceUnit\": {\n    \"value\": \"ThousandPieces\",\n    \"quote\": \"للألف\"\n  },\n  \"priceIncludesVat\": {\n    \"value\": false,\n    \"quote\": \"غير شامل ض.ق.م\"\n  },\n  \"quantity\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"quantityUnit\": {\n    \"value\": null,\n    \"quote\": null\n  },\n  \"deliveryCost\": {\n    \"value\": null,\n    \"perUnit\": null,\n    \"quote\": null\n  },\n  \"deliveryDate\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": 7,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": \"خلال اسبوع\"\n  },\n  \"validUntil\": {\n    \"day\": null,\n    \"month\": null,\n    \"year\": null,\n    \"inDays\": null,\n    \"inHours\": null,\n    \"weekday\": null,\n    \"quote\": null\n  },\n  \"paymentTerms\": {\n    \"quote\": \"السداد كاش\"\n  }\n}",
+    "inputTokens": 725,
+    "outputTokens": 349,
+    "milliseconds": 1119
+  }
+}

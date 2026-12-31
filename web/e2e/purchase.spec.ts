@@ -29,7 +29,7 @@ async function createRequest(page: Page, material = 'Steel rebar 16mm') {
 /** Leaves out whatever is not given, the way a real supplier would. */
 async function recordQuote(page: Page, row: number, price: string, { vat = 'yes', terms = 'Cash on delivery' } = {}) {
   await page.getByRole('button', { name: /^Record quote/ }).nth(row).click()
-  const form = page.locator('form')
+  const form = page.getByRole('form', { name: 'Save quote' })
   await form.locator('[name=unitPrice]').fill(price)
   await form.locator('[name=priceUnit]').selectOption({ index: 1 })
   await form.locator('[name=currency]').selectOption('EGP')
@@ -84,6 +84,36 @@ test('a quote with missing VAT is shown as missing and cannot be sent to the man
   await expect(officer.getByRole('heading', { name: 'Cannot be compared yet' })).toBeVisible()
   await expect(officer.getByText('VAT not stated').first()).toBeVisible()
   await expect(officer.getByRole('button', { name: 'Send to the manager' })).toHaveCount(0)
+})
+
+test('a pasted message fills the form, and a person completes and saves it', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@nile.test')
+  await createRequest(officer)
+  await officer.getByRole('button', { name: 'Ask suppliers for prices' }).click()
+  await officer.getByRole('button', { name: /^Record quote/ }).first().click()
+  const form = officer.getByRole('form', { name: 'Save quote' })
+  const message = officer.getByLabel('Supplier’s message')
+
+  await message.fill('BROKEN')
+  await officer.getByRole('button', { name: 'Read the message' }).click()
+  await expect(officer.getByRole('alert')).toContainText('could not be read')
+
+  await message.fill('الطن ب 950 جنيه، عندي 10 طن، التسليم خلال 3 ايام والعرض ساري 48 ساعة')
+  await officer.getByRole('button', { name: 'Read the message' }).click()
+  await expect(form.locator('[name=unitPrice]')).toHaveValue('950')
+  await expect(form.getByText('From the message: “الطن ب 950 جنيه”')).toBeVisible()
+  await expect(form.locator('[name=vat]')).toHaveValue('') // not stated
+  await expect(form.locator('[name=deliveryCost]')).toHaveValue('') // the AI invented this one
+  await expect(officer.getByText('Fields to check first: Delivery cost.')).toBeVisible()
+  await expect(officer.getByText('No quotes yet')).toBeVisible() // nothing is saved yet
+
+  await form.locator('[name=vat]').selectOption('yes')
+  await form.locator('[name=deliveryCost]').fill('0')
+  await form.locator('[name=paymentTerms]').fill('Cash')
+  await form.getByRole('button', { name: 'Save quote' }).click()
+  await expect(officer.getByRole('button', { name: 'Send to the manager' })).toBeVisible()
+  await officer.getByRole('button', { name: 'History' }).click()
+  await expect(officer.getByText(/Read a message from .* with AI/)).toBeVisible()
 })
 
 test('supplier text is shown as text and never runs', async ({ browser }) => {

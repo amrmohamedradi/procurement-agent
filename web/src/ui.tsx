@@ -1,5 +1,5 @@
 import { CircleAlert, LoaderCircle, TriangleAlert } from 'lucide-react'
-import { useId, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type InputHTMLAttributes } from 'react'
+import { useId, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import type { RequestStatus } from './api'
 import { useI18n } from './i18n'
 
@@ -23,9 +23,9 @@ export function Button({ kind = 'secondary', busy = false, children, className =
   )
 }
 
-interface FieldProps { label: string; help?: string; error?: string | undefined; optional?: boolean }
+interface FieldProps { label: string; help?: string | undefined; check?: string | undefined; error?: string | undefined; optional?: boolean }
 
-function Labelled({ label, help, error, optional, id, children }: FieldProps & { id: string; children: ReactNode }) {
+function Labelled({ label, help, check, error, optional, id, children }: FieldProps & { id: string; children: ReactNode }) {
   const { t } = useI18n()
   return (
     <div className="min-w-0">
@@ -34,22 +34,29 @@ function Labelled({ label, help, error, optional, id, children }: FieldProps & {
       </label>
       {children}
       {error ? <p id={`${id}-note`} className="mt-1 text-sm font-medium text-bad">{error}</p>
-        : help && <p id={`${id}-note`} className="mt-1 text-sm text-soft">{help}</p>}
+        : check ? <p id={`${id}-note`} className="mt-1 flex items-start gap-1 text-sm font-medium break-words text-warn"><TriangleAlert aria-hidden className="mt-1 size-3.5 shrink-0" /><span className="min-w-0" dir="auto">{check}</span></p>
+        : help && <p id={`${id}-note`} dir="auto" className="mt-1 text-sm break-words text-soft">{help}</p>}
     </div>
   )
 }
-const describe = (id: string, { help, error }: FieldProps) =>
-  ({ id, 'aria-invalid': !!error, 'aria-describedby': help || error ? `${id}-note` : undefined })
+const describe = (id: string, { help, check, error }: FieldProps) =>
+  ({ id, 'aria-invalid': !!error, 'data-check': check ? true : undefined, 'aria-describedby': help || check || error ? `${id}-note` : undefined })
 
-export function Input({ label, help, error, optional, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ label, help, check, error, optional, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
-  const props = { label, ...(help && { help }), error, ...(optional && { optional }) }
+  const props = { label, help, check, error, ...(optional && { optional }) }
   return <Labelled {...props} id={id}><input {...rest} {...describe(id, props)} className="control" /></Labelled>
 }
 
-export function Select({ label, help, error, optional, children, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+export function Textarea({ label, help, check, error, optional, ...rest }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const id = useId()
-  const props = { label, ...(help && { help }), error, ...(optional && { optional }) }
+  const props = { label, help, check, error, ...(optional && { optional }) }
+  return <Labelled {...props} id={id}><textarea {...rest} {...describe(id, props)} className="control" /></Labelled>
+}
+
+export function Select({ label, help, check, error, optional, children, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+  const id = useId()
+  const props = { label, help, check, error, ...(optional && { optional }) }
   return <Labelled {...props} id={id}><select {...rest} {...describe(id, props)} className="control">{children}</select></Labelled>
 }
 

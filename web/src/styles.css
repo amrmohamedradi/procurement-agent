@@ -43,5 +43,6 @@
 
 @utility control {
   @apply block min-h-11 w-full rounded-md border border-edge bg-sheet px-3 py-2 text-ink;
+  &[data-check] { border-color: var(--color-warn); }
   &[aria-invalid='true'] { border-color: var(--color-bad); }
 }

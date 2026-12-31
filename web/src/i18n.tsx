@@ -30,10 +30,14 @@ const en = {
   askSuppliers: 'Ask suppliers for prices', askSuppliersHelp: 'Every supplier that sells this material gets the request. Sending is simulated for now.', askAgain: 'Ask for another round',
   quoteHelp: 'Leave a field empty if the supplier did not say. Do not guess.', unitPrice: 'Unit price', priceUnit: 'Priced', currency: 'Currency', vatQuestion: 'Does the price include VAT?', yes: 'Yes', no: 'No',
   deliveryCost: 'Delivery cost', deliveryCostHelp: 'Enter 0 if delivery is free.', deliveryDate: 'Delivery date', validUntil: 'Valid until', paymentTerms: 'Payment terms', saveQuote: 'Save quote',
+  readMessage: 'Read the message', message: 'Supplier’s message', messageHelp: 'Paste the message and the AI fills in the form. Nothing is saved until you save it.', messagePrivacy: 'The text is sent to Google Gemini, which may keep it. Use invented messages only, no real customer data.',
+  readDone: 'The form is filled in. Compare it with the message before you save.', readCheck: 'Fields to check first: {list}.', readNothing: 'The message states no terms. Fill in what you know, or ask the supplier.',
+  checkValue: 'Check this: “{q}”', checkEmpty: 'Unclear in the message. Check it yourself.', fromMessage: 'From the message: “{q}”', errRead: 'The message could not be read. Fill in the form yourself, or try again in a minute.',
   order: 'Order', approvedBy: 'Approved by', recordDelivery: 'Record delivery', deliveredOn: 'Delivered on', deliveryHelp: 'The date goes into the supplier’s on-time record.',
   waitingDelivery: 'Waiting for delivery', earlier: 'Earlier decisions', Approved: 'Approved', Rejected: 'Rejected', AnotherRound: 'New quotes requested',
   history: 'History', historyHelp: 'Every step, who did it and when. It cannot be changed.', download: 'Download', agent: 'AI agent', system: 'System',
   'request.created': 'Created the request', 'rfq.sent': 'Asked suppliers for prices, round {round}', 'quote.recorded': 'Recorded a quote from {supplier}', 'draft.created': 'Sent a purchase to the manager',
+  'quote.read': 'Read a message from {supplier} with AI', 'quote.read_failed': 'Could not read a message from {supplier} with AI',
   'draft.decided': 'Decision: {kind}', 'delivery.recorded': 'Recorded the delivery',
   engineerProgress: 'Progress', suppliers: 'Suppliers', materials: 'Materials', sites: 'Sites', addSupplier: 'Add supplier', addMaterial: 'Add material', addSite: 'Add site', name: 'Name', contact: 'Email or phone', sells: 'Sells',
   code: 'Code', nameAr: 'Arabic name', nameEn: 'English name', address: 'Address', chooseOne: 'Choose at least one material.', none: 'None yet',
@@ -78,10 +82,14 @@ const ar: Record<Key, string> = {
   askSuppliers: 'اطلب أسعار من الموردين', askSuppliersHelp: 'الطلب بيروح لكل مورد بيبيع المادة دي. الإرسال تجريبي حاليًا.', askAgain: 'اطلب جولة تانية',
   quoteHelp: 'سيب الخانة فاضية لو المورد ما قالش. ما تخمنش.', unitPrice: 'سعر الوحدة', priceUnit: 'السعر محسوب', currency: 'العملة', vatQuestion: 'السعر شامل الضريبة؟', yes: 'أيوه', no: 'لأ',
   deliveryCost: 'تكلفة النقل', deliveryCostHelp: 'اكتب 0 لو النقل مجاني.', deliveryDate: 'ميعاد التسليم', validUntil: 'ساري لحد', paymentTerms: 'شروط الدفع', saveQuote: 'حفظ العرض',
+  readMessage: 'اقرأ الرسالة', message: 'رسالة المورد', messageHelp: 'الزق الرسالة والذكاء الاصطناعي هيملا الخانات. مفيش حاجة بتتحفظ غير لما تحفظها إنت.', messagePrivacy: 'النص بيتبعت لـ Google Gemini وممكن يحتفظ بيه. استخدم رسايل متألفة بس، من غير بيانات عملاء حقيقية.',
+  readDone: 'الخانات اتملت. قارنها بالرسالة قبل ما تحفظ.', readCheck: 'راجع دول الأول: {list}.', readNothing: 'الرسالة مفيهاش شروط واضحة. املا اللي تعرفه أو اسأل المورد.',
+  checkValue: 'راجع دي: «{q}»', checkEmpty: 'مش واضحة في الرسالة. راجعها بنفسك.', fromMessage: 'من الرسالة: «{q}»', errRead: 'ما قدرناش نقرا الرسالة. املا الخانات بنفسك، أو حاول تاني بعد دقيقة.',
   order: 'أمر الشراء', approvedBy: 'وافق عليه', recordDelivery: 'سجّل التسليم', deliveredOn: 'اتسلّم يوم', deliveryHelp: 'التاريخ بيدخل في سجل التزام المورد.',
   waitingDelivery: 'في انتظار التسليم', earlier: 'قرارات سابقة', Approved: 'موافقة', Rejected: 'مرفوض', AnotherRound: 'طلب عروض جديدة',
   history: 'السجل', historyHelp: 'كل خطوة، مين عملها وإمتى. السجل ما بيتغيرش.', download: 'تحميل', agent: 'المساعد الذكي', system: 'النظام',
   'request.created': 'أنشأ الطلب', 'rfq.sent': 'طلب أسعار من الموردين، جولة {round}', 'quote.recorded': 'سجّل عرض من {supplier}', 'draft.created': 'بعت عملية شراء للمدير',
+  'quote.read': 'قرا رسالة من {supplier} بالذكاء الاصطناعي', 'quote.read_failed': 'ما قدرش يقرا رسالة من {supplier} بالذكاء الاصطناعي',
   'draft.decided': 'القرار: {kind}', 'delivery.recorded': 'سجّل التسليم',
   engineerProgress: 'وصلنا لفين', suppliers: 'الموردين', materials: 'المواد', sites: 'المواقع', addSupplier: 'إضافة مورد', addMaterial: 'إضافة مادة', addSite: 'إضافة موقع', name: 'الاسم', contact: 'إيميل أو تليفون', sells: 'بيبيع',
   code: 'الكود', nameAr: 'الاسم بالعربي', nameEn: 'الاسم بالإنجليزي', address: 'العنوان', chooseOne: 'اختار مادة واحدة على الأقل.', none: 'مفيش لسه',
@@ -116,7 +124,7 @@ function duration(language: Language, n: number, unit: keyof typeof durations) {
 /** The server speaks English. Known messages get their own text, the rest a clear general one. */
 const knownErrors: [string, Key][] = [
   ['No supplier sells', 'errNoSupplier'], ['material code is already', 'errDuplicateCode'], ['email is already', 'errDuplicateEmail'],
-  ['A delivery cannot be', 'errDateEarly'], ['newer quote since', 'draftStale'],
+  ['A delivery cannot be', 'errDateEarly'], ['newer quote since', 'draftStale'], ['could not be read', 'errRead'],
 ]
 const errorKey = (error: unknown): Key => {
   if (!(error instanceof ApiError)) return 'errServer'

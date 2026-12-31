@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Mowared.Api;
 using Mowared.Application;
+using Mowared.Application.Reading;
 using Mowared.Domain;
 using Mowared.Infrastructure;
 using Npgsql;
@@ -30,6 +31,10 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PurchaseStore>();
 builder.Services.AddScoped<PurchasingService>();
 builder.Services.AddScoped<ApprovalService>();
+builder.Services.AddScoped<QuoteReader>();
+builder.Services.AddScoped<QuoteReadingService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Gemini").Get<GeminiOptions>() ?? new GeminiOptions());
+builder.Services.AddHttpClient<ITextModel, GeminiModel>(http => http.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false); // 400, not 500, in Development too
@@ -50,8 +55,8 @@ else
 app.UseHttpsRedirection();
 app.UseSecurityHeaders();
 app.UseStaticFiles();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter(); // after authentication, because one limit counts per user
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
@@ -78,6 +83,7 @@ internal sealed class KnownErrorHandler(IProblemDetailsService problems) : IExce
             DomainException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             ConflictException => StatusCodes.Status409Conflict,
+            ModelUnavailableException => StatusCodes.Status503ServiceUnavailable,
             _ when IsDatabaseUnavailable(exception) => StatusCodes.Status503ServiceUnavailable,
             _ => 0,
         };
@@ -86,8 +92,12 @@ internal sealed class KnownErrorHandler(IProblemDetailsService problems) : IExce
         return await problems.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = http,
-            ProblemDetails = { Status = status, Detail = status == StatusCodes.Status503ServiceUnavailable
-                ? "The database is not available. Try again in a moment." : exception.Message },
+            ProblemDetails = { Status = status, Detail = exception switch
+            {
+                ModelUnavailableException => "The message could not be read automatically.",
+                _ when status == StatusCodes.Status503ServiceUnavailable => "The database is not available. Try again in a moment.",
+                _ => exception.Message,
+            } },
         });
     }
 

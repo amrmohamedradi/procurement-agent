@@ -22,6 +22,9 @@ export interface QuoteTerms {
   quantity: number | null; quantityUnit: Unit | null; deliveryCost: number | null; deliveryDate: string | null
   validUntil: string | null; paymentTerms: string | null
 }
+export type QuoteField = keyof QuoteTerms
+/** What the AI found in a message. Not a quote yet: a person checks it and saves it. */
+export interface Reading { terms: QuoteTerms; check: QuoteField[]; quotes: Partial<Record<QuoteField, string>> }
 export interface Rfq { id: string; supplier: string; round: number; sentAt: string; hasQuote: boolean }
 export interface Score { cost: number; reliability: number; delivery: number; total: number }
 export interface Offer {

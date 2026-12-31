@@ -20,6 +20,7 @@ public sealed record UserResponse(Guid Id, string Email, string DisplayName, Use
 public static class Authentication
 {
     public const string SignInLimit = "sign-in";
+    public const string ReadingLimit = "reading";
     private const string ContractorClaim = "contractor_id";
     private const string StampClaim = "security_stamp";
 
@@ -50,12 +51,17 @@ public static class Authentication
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         var permits = builder.Configuration.GetValue("SignIn:AttemptsPerMinute", 10);
+        var readings = builder.Configuration.GetValue("Gemini:ReadingsPerMinute", 6);
         builder.Services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(SignInLimit, http => RateLimitPartition.GetFixedWindowLimiter(
                 http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1) }));
+            // Every reading costs a call to the model, which allows only about 15 a minute for free.
+            options.AddPolicy(ReadingLimit, http => RateLimitPartition.GetFixedWindowLimiter(
+                http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "nobody",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = readings, Window = TimeSpan.FromMinutes(1) }));
         });
     }
 

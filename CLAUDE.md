@@ -10,6 +10,7 @@ Read when relevant:
 - `docs/PRD.md`: requirements, targets, milestones
 - `docs/COMPARISON.md`: how quotes are scored
 - `docs/DESIGN.md`: how the screens look and why. Read before changing `web/`
+- `docs/AI.md`: how a message is read, measured accuracy, how to change the instructions
 - `docs/DATABASE.md`: tables, why they look this way, known limits
 
 ## Rules that must never break
@@ -27,10 +28,12 @@ Read when relevant:
 
 - `src/Mowared.Domain`: business rules, no dependencies
 - `src/Mowared.Infrastructure`: EF Core, PostgreSQL, migrations
-- `src/Mowared.Application`: use cases. `PurchasingService` stops at the draft and is what agent tools may call. `ApprovalService` is for signed-in managers only and must never reach agent code
+- `src/Mowared.Application`: use cases. `PurchasingService` stops at the draft and is what agent tools may call. `ApprovalService` is for signed-in managers only and must never reach agent code. `Reading/` turns a message into quote fields with Gemini
 - `src/Mowared.Api`: endpoints, sign-in, roles
 - `web`: React screens. The build goes to `src/Mowared.Api/wwwroot` (not in git) and the API serves it
 - `tests/Mowared.Domain.Tests`: fast unit tests
+- `tests/Mowared.Reading.Tests`: reading messages and its accuracy, from saved model replies
+- `tools/Mowared.Evaluation`: labelled messages, and the program that measures a real model
 - `tests/Mowared.Integration.Tests`: real PostgreSQL, creates and drops its own database
 
 ## Commands
@@ -57,6 +60,8 @@ Demo users (local only): `engineer`, `officer` and `manager` at `nile.test` and 
 - A new table must also get row-level security and grants in its migration. A test fails if it does not.
 - The contractor and user always come from `CurrentUser`, never from the request body.
 - Target .NET 10 (LTS). NuGet's newest EF Core and Npgsql packages are version 11 and do not fit, so stay on `10.0.*`.
+- Changing the instructions in `QuoteReader.cs` makes the saved replies out of date. Run the evaluation again (see `docs/AI.md`).
+- Automated tests never call Gemini. The key is in `dotnet user-secrets`, never in the repo.
 - For a bug, first write a test that fails, then fix it.
 - Explain decisions in simple Egyptian Arabic. Code and docs are in English.
 - After each step, update `docs/STATUS.md`.

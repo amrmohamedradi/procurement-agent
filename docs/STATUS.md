@@ -4,14 +4,14 @@ Last updated: 2026-12-31
 
 ## Now
 
-- **Done:** milestones 1 and 2. The whole purchase works in the browser without AI: request, supplier rounds, manual quotes, comparison, manager's decision, order, delivery and history, in Arabic and English. Tests: 30 unit, 65 on PostgreSQL 17, 6 in a real browser.
-- **Next:** milestone 3, starting with reading a supplier's text message into quote fields (Gemini, behind an interface), with a test set to measure it.
+- **Done:** milestones 1 and 2, and the first part of 3. An officer can paste a supplier's message, Gemini fills in the quote form, and the officer checks and saves it. Accuracy on 36 held-out messages we wrote: 99.4% of fields (`docs/AI.md`). Tests: 30 unit, 53 for reading, 69 on PostgreSQL 17, 7 in a real browser.
+- **Next:** the agent with exactly four tools (`send_rfq`, `parse_quote`, `compare`, `draft_po`), stopping at the draft.
 
 ## Milestones
 
 - [x] 1. Foundation: database, sign-in, roles, contractor isolation
 - [x] 2. Full flow without AI: request, manual quotes, comparison, approval, order, audit log
-- [ ] 3. AI: text extraction, agent tools, 50+ quote test set, malicious-quote tests
+- [ ] 3. AI: ~~text extraction, 50+ quote test set, malicious-quote tests for reading~~, agent tools, malicious-quote tests for the agent
 - [ ] 4. Expansion: images and PDFs, price history, expiry and alerts
 - [ ] 5. Launch: deployment, README with measured results, demo video
 
@@ -21,7 +21,9 @@ Last updated: 2026-12-31
 |---|---|
 | ASP.NET Core, React, PostgreSQL, Hangfire | Builds on existing .NET skills and adds PostgreSQL |
 | One modular application, no microservices | No benefit at this size |
-| Gemini free tier, behind an interface | No cost. Exact model is chosen later by our test set |
+| Gemini free tier, `gemini-3.5-flash-lite`, behind an interface | No cost. Chosen by our test set: it accepted no planted values |
+| The model quotes its evidence, and code checks it | A model that is wrong often still says it is sure |
+| A reading only fills in the form | A person confirms every value before it becomes a quote |
 | Full flow before any AI | Cost and approval must be reliable code first |
 | Draft, decision and order are separate tables | A wrong status update cannot approve a purchase |
 | A draft copies the price from the quote | What the manager approved never changes |
@@ -39,6 +41,8 @@ Last updated: 2026-12-31
 
 ## Open problems
 
+- The test messages for the AI are ours. Collect real ones, with names removed and permission, before claiming real-world accuracy.
+- Reading a message can take up to about 40 seconds when Gemini is slow. Two tries of 20 seconds each.
 - MediatR is in the PRD but not used yet. Newer versions have a commercial licence, so check the terms before adding it.
 - Before deployment: store ASP.NET data-protection keys permanently, or every restart signs everyone out. Behind a proxy, configure forwarded headers, or the sign-in limit counts all users as one address.
 - A manager can create and deactivate users, but not reactivate them or reset a password.

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Mowared.Application;
+using Mowared.Application.Reading;
 using Mowared.Domain;
 using Mowared.Infrastructure;
 
@@ -9,6 +10,13 @@ namespace Mowared.Api;
 
 public sealed record CreatePurchaseRequest(Guid SiteId, Guid MaterialId, decimal Quantity, [property: Required] Unit? Unit, [property: Required] DateOnly? NeededBy);
 public sealed record SendRfqsRequest([property: Range(1, 1000)] int Round);
+public sealed record ReadMessageRequest([property: Required, MaxLength(QuoteReader.MaxLength)] string? Message);
+/// <summary>Check and Quotes use the field names of Terms, such as "unitPrice".</summary>
+public sealed record ReadingResponse(QuoteTerms Terms, IReadOnlyList<string> Check, IReadOnlyDictionary<string, string> Quotes)
+{
+    public static ReadingResponse From(QuoteReading r) => new(r.Terms, [.. r.Check.Select(Name)], r.Quotes.ToDictionary(q => Name(q.Key), q => q.Value));
+    private static string Name(QuoteField field) => JsonNamingPolicy.CamelCase.ConvertName(field.ToString());
+}
 public sealed record DraftRequest(Guid QuoteId);
 public sealed record DecideRequest([property: Required] DecisionKind? Kind, [property: MaxLength(1000)] string? Note);
 public sealed record DeliveryRequest([property: Required] DateOnly? DeliveredOn);
@@ -52,6 +60,9 @@ public static class PurchaseEndpoints
             TypedResults.Ok(new { sent = (await purchasing.SendRfqsAsync(current.User, id, body.Round, ct)).Count }));
         buyers.MapPost("/rfqs/{id:guid}/quotes", async (Guid id, QuoteTerms body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
             TypedResults.Ok(new { quoteId = (await purchasing.RecordQuoteAsync(current.User, id, body, ct)).Id }));
+        // Only fills in the form. Nothing is a quote until someone saves it with the endpoint above.
+        buyers.MapPost("/rfqs/{id:guid}/reading", async (Guid id, ReadMessageRequest body, QuoteReadingService readings, CurrentUser current, CancellationToken ct) =>
+            TypedResults.Ok(ReadingResponse.From(await readings.ReadAsync(current.User, id, body.Message!, ct)))).RequireRateLimiting(Authentication.ReadingLimit);
         buyers.MapGet("/requests/{id:guid}/comparison", CompareAsync);
         buyers.MapPost("/requests/{id:guid}/drafts", async (Guid id, DraftRequest body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
             TypedResults.Ok(new { draftId = (await purchasing.DraftAsync(current.User, id, body.QuoteId, ct)).Id }));
