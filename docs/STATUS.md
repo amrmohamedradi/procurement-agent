@@ -50,6 +50,7 @@ Last updated: 2026-12-31
 
 - The test messages for the AI are ours. Collect real ones, with names removed and permission, before claiming real-world accuracy.
 - Reading a message can take up to about 40 seconds when Gemini is slow, and an agent run up to 100. The user waits on the page. Move runs to the background later.
+- When the same number means two things in a message ("10 tonnes ... valid 10 hours"), the quantity goes to a person even though it is clear. Safe, but it costs time. Using the unit next to the number would fix it.
 - Alerts are only inside the app. Nobody gets an email.
 - "Sending" a request to suppliers only records it, and officers paste the answers. No email or WhatsApp yet.
 - A supplier's "thank you" counts as a new message. An officer has to save the quote again to clear it.
