@@ -16,5 +16,16 @@ export function DeliveryRecord({ record }: { record: Offer['record'] }) {
   return <>{record.total === 0 ? t('noRecord') : t('recordOf', { a: record.onTime, b: record.total })}</>
 }
 
+/** The supplier's own words, always shown as plain text. */
+export function SourceMessage({ text, label }: { text: string; label?: string }) {
+  const { t } = useI18n()
+  return (
+    <figure className="min-w-0">
+      <figcaption className="text-sm text-soft">{label ?? t('message')}</figcaption>
+      <blockquote dir="auto" tabIndex={0} className="mt-1 max-h-48 overflow-y-auto rounded-md bg-sunk px-3 py-2 break-words whitespace-pre-wrap">{text}</blockquote>
+    </figure>
+  )
+}
+
 /** Moves focus to a part that just opened, so keyboard and screen reader users follow it. */
 export const focusOnMount = (element: HTMLElement | null) => { element?.focus() }

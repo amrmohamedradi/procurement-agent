@@ -4,7 +4,7 @@ import { post, type Offer, type PurchaseRequest } from '../api'
 import { useAction } from '../data'
 import { useI18n, type Key } from '../i18n'
 import { Button, Fact, Notice } from '../ui'
-import { Arrival, DeliveryRecord } from './shared'
+import { Arrival, DeliveryRecord, SourceMessage } from './shared'
 
 const weights: [Key, 'cost' | 'reliability' | 'delivery', number][] =
   [['scoreCost', 'cost', 60], ['scoreReliability', 'reliability', 25], ['scoreDelivery', 'delivery', 15]]
@@ -110,6 +110,7 @@ function Details({ offer }: { offer: Offer }) {
         <Fact label={t('validUntil')}>{terms.validUntil ? moment(terms.validUntil) : missing}</Fact>
         {cost && <><Fact label={t('goods')}>{money(cost.goodsBeforeVat)}</Fact><Fact label={t('vat')}>{money(cost.vat)}</Fact></>}
       </dl>
+      {offer.source.message && <div className="grid content-start gap-2 lg:order-last lg:col-span-2"><SourceMessage text={offer.source.message} />{offer.source.byAgent && <p className="text-sm text-warn">{t('uncheckedPrice')}</p>}</div>}
       {score && (
         <div>
           <h3 className="mb-2">{t('whyScore')}</h3>

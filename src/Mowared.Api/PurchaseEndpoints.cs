@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Mowared.Application;
+using Mowared.Application.Agent;
 using Mowared.Application.Reading;
 using Mowared.Domain;
 using Mowared.Infrastructure;
@@ -11,11 +12,13 @@ namespace Mowared.Api;
 public sealed record CreatePurchaseRequest(Guid SiteId, Guid MaterialId, decimal Quantity, [property: Required] Unit? Unit, [property: Required] DateOnly? NeededBy);
 public sealed record SendRfqsRequest([property: Range(1, 1000)] int Round);
 public sealed record ReadMessageRequest([property: Required, MaxLength(QuoteReader.MaxLength)] string? Message);
+public sealed record AgentResponse(AgentOutcome Outcome);
 /// <summary>Check and Quotes use the field names of Terms, such as "unitPrice".</summary>
-public sealed record ReadingResponse(QuoteTerms Terms, IReadOnlyList<string> Check, IReadOnlyDictionary<string, string> Quotes)
+public sealed record ReadingResponse(Guid MessageId, QuoteTerms Terms, IReadOnlyList<string> Check, IReadOnlyDictionary<string, string> Quotes)
 {
-    public static ReadingResponse From(QuoteReading r) => new(r.Terms, [.. r.Check.Select(Name)], r.Quotes.ToDictionary(q => Name(q.Key), q => q.Value));
-    private static string Name(QuoteField field) => JsonNamingPolicy.CamelCase.ConvertName(field.ToString());
+    public static ReadingResponse From(Guid messageId, QuoteReading r) => new(messageId, r.Terms, [.. r.Check.Select(Name)], r.Quotes.ToDictionary(q => Name(q.Key), q => q.Value));
+    private static string Name(QuoteField field) => Name(field.ToString());
+    public static string Name(string field) => JsonNamingPolicy.CamelCase.ConvertName(field);
 }
 public sealed record DraftRequest(Guid QuoteId);
 public sealed record DecideRequest([property: Required] DecisionKind? Kind, [property: MaxLength(1000)] string? Note);
@@ -26,12 +29,17 @@ public enum RequestStatus { New, CollectingQuotes, AwaitingDecision, Ordered, De
 public sealed record RequestResponse(Guid Id, string Site, string MaterialAr, string MaterialEn, decimal Quantity, Unit Unit,
     DateOnly NeededBy, string RequestedBy, DateTimeOffset CreatedAt, RequestStatus Status);
 public sealed record RfqResponse(Guid Id, string Supplier, int Round, DateTimeOffset SentAt, bool HasQuote);
+/// <summary>The newest message of a supplier. Unclear lists the fields that stopped the agent.</summary>
+public sealed record MessageResponse(Guid Id, Guid RfqId, string Text, DateTimeOffset ReceivedAt, ReplyState State, IReadOnlyList<string> Unclear);
+/// <summary>Where a quote came from. ByAgent means that no person checked it before it was saved.</summary>
+/// <param name="Newer">What the supplier wrote after this price. Until someone reads it, the price cannot be approved.</param>
+public sealed record SourceResponse(bool ByAgent, string? Message, string? Newer);
 public sealed record OfferResponse(Guid QuoteId, Guid RfqId, string Supplier, bool Recommended, QuoteTerms Terms, LandedCost? Cost,
-    decimal? ExtraCostOverCheapest, Score? Score, int DaysLate, DeliveryRecord Record, IReadOnlyList<QuoteProblem> Problems);
+    decimal? ExtraCostOverCheapest, Score? Score, int DaysLate, DeliveryRecord Record, IReadOnlyList<QuoteProblem> Problems, SourceResponse Source);
 public sealed record DraftResponse(Guid Id, Guid QuoteId, string Supplier, decimal Quantity, Unit Unit, decimal GoodsBeforeVat, decimal Vat, decimal Delivery,
     decimal Total, DateOnly DeliveryDate, string PaymentTerms, DateTimeOffset ValidUntil, DateTimeOffset CreatedAt,
     DecisionKind? Decision, string? DecidedBy, string? Note, Guid? OrderId, DateOnly? DeliveredOn);
-public sealed record ComparisonResponse(RequestResponse Request, int NextRound, IReadOnlyList<RfqResponse> Rfqs, IReadOnlyList<OfferResponse> Offers, IReadOnlyList<DraftResponse> Drafts);
+public sealed record ComparisonResponse(RequestResponse Request, int NextRound, bool AgentHasWork, IReadOnlyList<RfqResponse> Rfqs, IReadOnlyList<MessageResponse> Messages, IReadOnlyList<OfferResponse> Offers, IReadOnlyList<DraftResponse> Drafts);
 public sealed record AuditResponse(DateTimeOffset OccurredAt, ActorType ActorType, string? Actor, string Action, string EntityType, Guid EntityId, JsonElement Data);
 public sealed record AuditExport(RequestResponse Request, IReadOnlyList<AuditResponse> Entries);
 
@@ -58,11 +66,19 @@ public static class PurchaseEndpoints
         var buyers = app.MapGroup("/api").WithTags("Purchases").RequireAuthorization(Roles.Buyers);
         buyers.MapPost("/requests/{id:guid}/rfqs", async (Guid id, SendRfqsRequest body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
             TypedResults.Ok(new { sent = (await purchasing.SendRfqsAsync(current.User, id, body.Round, ct)).Count }));
-        buyers.MapPost("/rfqs/{id:guid}/quotes", async (Guid id, QuoteTerms body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
-            TypedResults.Ok(new { quoteId = (await purchasing.RecordQuoteAsync(current.User, id, body, ct)).Id }));
+        buyers.MapPost("/rfqs/{id:guid}/quotes", async (Guid id, Guid? messageId, QuoteTerms body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
+            TypedResults.Ok(new { quoteId = (await purchasing.RecordQuoteAsync(current.User, id, body, messageId, ct)).Id }));
         // Only fills in the form. Nothing is a quote until someone saves it with the endpoint above.
-        buyers.MapPost("/rfqs/{id:guid}/reading", async (Guid id, ReadMessageRequest body, QuoteReadingService readings, CurrentUser current, CancellationToken ct) =>
-            TypedResults.Ok(ReadingResponse.From(await readings.ReadAsync(current.User, id, body.Message!, ct)))).RequireRateLimiting(Authentication.ReadingLimit);
+        buyers.MapPost("/rfqs/{id:guid}/reading", async (Guid id, ReadMessageRequest body, PurchasingService purchasing, QuoteReadingService readings, CurrentUser current, CancellationToken ct) =>
+        {
+            var message = await purchasing.RecordMessageAsync(current.User, id, body.Message!, ct);
+            return TypedResults.Ok(ReadingResponse.From(message.Id, await readings.ReadAsync(current.User, message.Id, ct)));
+        }).RequireRateLimiting(Authentication.ReadingLimit);
+        // Keeps a message for the agent to read later.
+        buyers.MapPost("/rfqs/{id:guid}/messages", async (Guid id, ReadMessageRequest body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
+            TypedResults.Ok(new { messageId = (await purchasing.RecordMessageAsync(current.User, id, body.Message!, ct)).Id }));
+        buyers.MapPost("/requests/{id:guid}/agent", async (Guid id, PurchasingAgent agent, CurrentUser current, CancellationToken ct) =>
+            TypedResults.Ok(new AgentResponse(await agent.RunAsync(current.User, id, ct)))).RequireRateLimiting(Authentication.AgentLimit);
         buyers.MapGet("/requests/{id:guid}/comparison", CompareAsync);
         buyers.MapPost("/requests/{id:guid}/drafts", async (Guid id, DraftRequest body, PurchasingService purchasing, CurrentUser current, CancellationToken ct) =>
             TypedResults.Ok(new { draftId = (await purchasing.DraftAsync(current.User, id, body.QuoteId, ct)).Id }));
@@ -94,11 +110,19 @@ public static class PurchaseEndpoints
     {
         var db = store.Db;
         var summary = await RequestAsync(db, id, ct);
-        var ranked = (await store.RankOffersAsync(await store.GetRequestAsync(id, ct), store.Now, ct)).Ranked;
+        var request = await store.GetRequestAsync(id, ct);
+        var ranked = (await store.RankOffersAsync(request, store.Now, ct)).Ranked;
+        var progress = await store.ProgressAsync(request, store.Now, ct);
+        var texts = await db.SupplierMessages.Where(m => m.RequestId == id).ToDictionaryAsync(m => m.Id, m => m.Text, ct);
+        var newer = await store.NewerMessagesAsync(id, ct);
         var names = await db.Suppliers.ToDictionaryAsync(s => s.Id, s => s.Name, ct);
         var cheapest = ranked.Min(o => o.Cost?.Total);
         var offers = ranked.Select((o, index) => new OfferResponse(o.Offer.Quote.Id, o.Offer.Quote.RfqId, names[o.Offer.SupplierId],
-            index == 0 && o.Score is not null, o.Offer.Quote.Terms, o.Cost, o.Cost?.Total - cheapest, o.Score, o.DaysLate, o.Offer.Record, o.Problems)).ToList();
+            index == 0 && o.Score is not null, o.Offer.Quote.Terms, o.Cost, o.Cost?.Total - cheapest, o.Score, o.DaysLate, o.Offer.Record, o.Problems,
+            new SourceResponse(o.Offer.Quote.RecordedBy == ActorType.Agent, o.Offer.Quote.MessageId is { } m ? texts[m] : null,
+                newer.GetValueOrDefault(o.Offer.Quote.RfqId)?.Text))).ToList();
+        var messages = progress.Suppliers.Where(s => s.Message is not null)
+            .Select(s => new MessageResponse(s.Message!.Id, s.RfqId, s.Message.Text, s.Message.ReceivedAt, s.State, [.. s.Unclear.Select(ReadingResponse.Name)])).ToList();
 
         var rfqs = await (
             from rfq in db.Rfqs
@@ -122,7 +146,7 @@ public static class PurchaseEndpoints
                 draft.Total, draft.DeliveryDate, draft.PaymentTerms, draft.ValidUntil, draft.CreatedAt,
                 (DecisionKind?)decision!.Kind, manager!.DisplayName, decision.Note, (Guid?)order!.Id, (DateOnly?)delivery!.DeliveredOn)).ToListAsync(ct);
 
-        return new ComparisonResponse(summary, 1 + rfqs.Select(r => r.Round).DefaultIfEmpty(0).Max(), rfqs, offers, drafts);
+        return new ComparisonResponse(summary, 1 + rfqs.Select(r => r.Round).DefaultIfEmpty(0).Max(), progress.HasWork, rfqs, messages, offers, drafts);
     }
 
     private static async Task<AuditExport> ExportAuditAsync(Guid id, MowaredDbContext db, CancellationToken ct)

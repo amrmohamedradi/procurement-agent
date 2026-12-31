@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { post, type PurchaseRequest, type QuoteField, type QuoteTerms, type Reading, type Rfq, type Unit } from '../api'
+import { post, type Message, type PurchaseRequest, type QuoteField, type QuoteTerms, type Reading, type Rfq, type Unit } from '../api'
 import { useAction } from '../data'
 import { useI18n, type Key } from '../i18n'
 import { unitsLike } from '../pages/NewRequestPage'
@@ -33,27 +33,31 @@ function read(form: FormData, found: QuoteTerms | undefined): QuoteTerms {
   }
 }
 
-const labels: Record<QuoteField, Key> = {
+export const labels: Record<QuoteField, Key> = {
   unitPrice: 'unitPrice', priceUnit: 'priceUnit', currency: 'currency', priceIncludesVat: 'vatQuestion', quantity: 'quantity', quantityUnit: 'unit',
   deliveryCost: 'deliveryCost', deliveryDate: 'deliveryDate', validUntil: 'validUntil', paymentTerms: 'paymentTerms',
 }
 
-export function QuoteForm({ rfq, request, onDone }: { rfq: Rfq; request: PurchaseRequest; onDone: () => void }) {
+export function QuoteForm({ rfq, request, received, onDone }: { rfq: Rfq; request: PurchaseRequest; received: Message | undefined; onDone: () => void }) {
   const { t, error, list } = useI18n()
-  const [message, setMessage] = useState('')
+  // The page refreshes every minute. This form stays about the message that was open when it started.
+  const [source] = useState(received)
+  const [message, setMessage] = useState(source?.text ?? '')
   const [result, setResult] = useState<{ reading: Reading; count: number }>()
   const ask = useAction((text: string) => post<Reading>(`/rfqs/${rfq.id}/reading`, { message: text }),
     (reading) => setResult((last) => ({ reading, count: (last?.count ?? 0) + 1 })))
+  const leave = useAction((text: string) => post(`/rfqs/${rfq.id}/messages`, { message: text }), onDone)
   const reading = result?.reading
   return (
     <div ref={focusOnMount} tabIndex={-1} role="group" aria-label={`${t('recordQuote')} ${rfq.supplier}`} className="grid gap-6 bg-sunk p-4 outline-none sm:p-5">
       <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); ask.mutate(message) }}>
         <Textarea label={t('message')} help={t('messageHelp')} name="message" optional required dir="auto" rows={4} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button type="submit" busy={ask.isPending} disabled={!message.trim()}>{t('readMessage')}</Button>
+          <Button type="submit" busy={ask.isPending} disabled={!message.trim() || leave.isPending}>{t('readMessage')}</Button>
+          {source?.state !== 'NeedsPerson' && <Button busy={leave.isPending} disabled={!message.trim() || ask.isPending} onClick={() => leave.mutate(message)}>{t('leaveToAgent')}</Button>}
           <p className="min-w-0 flex-1 basis-64 text-sm text-soft">{t('messagePrivacy')}</p>
         </div>
-        {ask.error && <Notice>{error(ask.error)}</Notice>}
+        {(ask.error ?? leave.error) && <Notice>{error(ask.error ?? leave.error)}</Notice>}
         <div role="status">
           {reading && !ask.isPending && !ask.error && (reading.check.length > 0
             ? <Notice tone="warn">{t('readDone')} {t('readCheck', { list: list(reading.check.map((f) => t(labels[f]))) })}</Notice>
@@ -61,15 +65,15 @@ export function QuoteForm({ rfq, request, onDone }: { rfq: Rfq; request: Purchas
         </div>
       </form>
       {/* A new reading starts a new form, so its values replace the old ones. */}
-      <Terms key={result?.count ?? 0} rfq={rfq} request={request} reading={reading} onDone={onDone} busy={ask.isPending} />
+      <Terms key={result?.count ?? 0} rfq={rfq} request={request} reading={reading} messageId={reading?.messageId ?? source?.id} onDone={onDone} busy={ask.isPending || leave.isPending} />
     </div>
   )
 }
 
-function Terms({ rfq, request, reading, onDone, busy }: { rfq: Rfq; request: PurchaseRequest; reading: Reading | undefined; onDone: () => void; busy: boolean }) {
+function Terms({ rfq, request, reading, messageId, onDone, busy }: { rfq: Rfq; request: PurchaseRequest; reading: Reading | undefined; messageId: string | undefined; onDone: () => void; busy: boolean }) {
   const { t, error } = useI18n()
   const found = reading?.terms
-  const save = useAction((terms: QuoteTerms) => post(`/rfqs/${rfq.id}/quotes`, terms), onDone)
+  const save = useAction((terms: QuoteTerms) => post(`/rfqs/${rfq.id}/quotes${messageId ? `?messageId=${messageId}` : ''}`, terms), onDone)
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     save.mutate(read(new FormData(event.currentTarget), found))

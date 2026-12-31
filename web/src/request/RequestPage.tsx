@@ -4,6 +4,7 @@ import type { Comparison, PurchaseRequest, RequestStatus, User } from '../api'
 import { useComparison, useRequest } from '../data'
 import { useI18n } from '../i18n'
 import { Fact, Loaded, Status } from '../ui'
+import { Assistant } from './Assistant'
 import { ComparisonTable } from './ComparisonTable'
 import { DecisionPanel, EarlierDecisions } from './DecisionPanel'
 import { History } from './History'
@@ -54,6 +55,7 @@ function Purchase({ data, user }: { data: Comparison; user: User }) {
       <div className="grid gap-12">
         {ordered && <OrderSummary draft={ordered} request={request} />}
         {pending && <DecisionPanel key={pending.id} draft={pending} data={data} canDecide={user.role === 'Manager'} />}
+        {!pending && !ordered && <Assistant data={data} />}
         {rfqs.length > 0 && <ComparisonTable request={request} offers={offers} canPrepare={!pending && !ordered} closed={!!ordered} />}
         {/* A phone or paper quote can still arrive while the manager is deciding. */}
         <Suppliers data={data} canSend={!pending && !ordered} canRecord={!ordered} />

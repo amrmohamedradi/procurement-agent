@@ -21,6 +21,7 @@ public static class Authentication
 {
     public const string SignInLimit = "sign-in";
     public const string ReadingLimit = "reading";
+    public const string AgentLimit = "agent";
     private const string ContractorClaim = "contractor_id";
     private const string StampClaim = "security_stamp";
 
@@ -51,6 +52,7 @@ public static class Authentication
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         var permits = builder.Configuration.GetValue("SignIn:AttemptsPerMinute", 10);
+        var runs = builder.Configuration.GetValue("Gemini:AgentRunsPerMinute", 3);
         var readings = builder.Configuration.GetValue("Gemini:ReadingsPerMinute", 6);
         builder.Services.AddRateLimiter(options =>
         {
@@ -59,9 +61,10 @@ public static class Authentication
                 http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1) }));
             // Every reading costs a call to the model, which allows only about 15 a minute for free.
-            options.AddPolicy(ReadingLimit, http => RateLimitPartition.GetFixedWindowLimiter(
-                http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "nobody",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = readings, Window = TimeSpan.FromMinutes(1) }));
+            foreach (var (name, limit) in new[] { (ReadingLimit, readings), (AgentLimit, runs) })
+                options.AddPolicy(name, http => RateLimitPartition.GetFixedWindowLimiter(
+                    http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "nobody",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) }));
         });
     }
 

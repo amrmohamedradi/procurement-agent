@@ -7,10 +7,15 @@ public enum QuoteField { UnitPrice, Currency, PriceUnit, PriceIncludesVat, Quant
 
 public sealed record ModelUsage(string Model, int Attempts, int InputTokens, int OutputTokens, long Milliseconds, decimal EstimatedUsd);
 
-/// <summary>What the message says. Nothing here is saved as a quote until a person confirms it.</summary>
+/// <summary>What the message says. Without a person, it becomes a quote only when Unclear is empty.</summary>
 /// <param name="Check">Fields a person must look at: unclear, or the model gave something the message does not support.</param>
 /// <param name="Quotes">The supplier's own words behind each field.</param>
-public sealed record QuoteReading(QuoteTerms Terms, IReadOnlyList<QuoteField> Check, IReadOnlyDictionary<QuoteField, string> Quotes, ModelUsage Usage);
+public sealed record QuoteReading(QuoteTerms Terms, IReadOnlyList<QuoteField> Check, IReadOnlyDictionary<QuoteField, string> Quotes, ModelUsage Usage)
+{
+    /// <summary>Fields that are missing or need a look. Only without any of these may a quote be saved without a person.</summary>
+    public IReadOnlyList<string> Unclear =>
+        [.. Enum.GetValues<QuoteField>().Where(f => Check.Contains(f) || typeof(QuoteTerms).GetProperty(f.ToString())!.GetValue(Terms) is null).Select(f => f.ToString())];
+}
 
 /// <summary>
 /// Turns a supplier's message into quote fields. The model only copies text. Our code checks every value against
@@ -18,7 +23,7 @@ public sealed record QuoteReading(QuoteTerms Terms, IReadOnlyList<QuoteField> Ch
 /// </summary>
 public sealed class QuoteReader(ITextModel model)
 {
-    public const int MaxLength = 4000;
+    public const int MaxLength = SupplierMessage.MaxLength;
     private const int Attempts = 2;
 
     private const string Instructions = """
@@ -70,18 +75,20 @@ public sealed class QuoteReader(ITextModel model)
 
     private sealed class Checker(string message, DateTimeOffset receivedAt)
     {
+        private readonly Evidence _evidence = new(message);
         private readonly HashSet<QuoteField> _check = [];
         private readonly Dictionary<QuoteField, string> _quotes = [];
 
         public QuoteReading Check(QuoteAnswer a, ModelUsage usage)
         {
+            var quantityUnit = UnitOf(QuoteField.QuantityUnit, a.QuantityUnit);
             var terms = new QuoteTerms(
                 Number(QuoteField.UnitPrice, a.UnitPrice.Value, a.UnitPrice.Quote),
                 Currency(a.Currency),
                 UnitOf(QuoteField.PriceUnit, a.PriceUnit),
                 Vat(a.PriceIncludesVat),
-                Number(QuoteField.Quantity, a.Quantity.Value, a.Quantity.Quote),
-                UnitOf(QuoteField.QuantityUnit, a.QuantityUnit),
+                Number(QuoteField.Quantity, a.Quantity.Value, a.Quantity.Quote, quantityUnit == Unit.ThousandPieces),
+                quantityUnit,
                 DeliveryCost(a.DeliveryCost),
                 Date(QuoteField.DeliveryDate, a.DeliveryDate) is { } day ? day : null,
                 ValidUntil(a.ValidUntil),
@@ -95,7 +102,7 @@ public sealed class QuoteReader(ITextModel model)
         /// <summary>The quote if it is really in the message. Remembers it for the person who checks.</summary>
         private string? Find(QuoteField field, string? quote)
         {
-            var found = Evidence.Find(message, quote);
+            var found = _evidence.Find(quote);
             if (found is null) _check.Add(field);
             else _quotes[field] = quote!.Trim();
             return found;
@@ -111,18 +118,23 @@ public sealed class QuoteReader(ITextModel model)
         {
             if (answer.Value is not { } included) return null;
             if (Find(QuoteField.PriceIncludesVat, answer.Quote) is not { } found) return null;
-            var support = Evidence.Vat(Evidence.WithWordBefore(message, found), included);
+            var support = _evidence.Vat(found, included);
             if (support != Support.Yes) _check.Add(QuoteField.PriceIncludesVat);
             return support == Support.No ? null : included;
         }
 
-        private decimal? Number(QuoteField field, decimal? value, string? quote)
+        /// <summary>Drops a value without support. Keeps an unsure one, but a person must look.</summary>
+        private T? Keep<T>(QuoteField field, T? value, Support support)
+        {
+            if (support != Support.Yes) _check.Add(field);
+            return support == Support.No ? default : value;
+        }
+
+        private decimal? Number(QuoteField field, decimal? value, string? quote, bool inThousands = false)
         {
             if (value is not { } number) return null;
             if (Find(field, quote) is not { } found || number <= 0 || decimal.Round(number, 4) != number) return Drop<decimal?>(field);
-            var support = Evidence.Number(found, number);
-            if (support != Support.Yes) _check.Add(field);
-            return support == Support.No ? null : number;
+            return Keep<decimal?>(field, number, _evidence.Number(found, number, inThousands));
         }
 
         private Unit? UnitOf(QuoteField field, QuoteAnswer.Word word)
@@ -135,9 +147,11 @@ public sealed class QuoteReader(ITextModel model)
         {
             const QuoteField field = QuoteField.DeliveryCost;
             if (price.Value is not { } cost) return null;
+            if (Find(field, price.Quote) is not { } found) return null;
+            if (cost == 0) return Keep<decimal?>(field, 0, _evidence.FreeDelivery(found));
             // A charge per tonne needs a person: we store one amount for the order.
-            if (cost != 0) return price.PerUnit == true ? Find(field, price.Quote) is null ? null : Drop<decimal?>(field) : Number(field, cost, price.Quote);
-            return Find(field, price.Quote) is { } found && Evidence.SaysFree(Evidence.WithWordBefore(message, found)) ? 0 : Drop<decimal?>(field);
+            if (cost < 0 || price.PerUnit == true || decimal.Round(cost, 4) != cost) return Drop<decimal?>(field);
+            return Keep<decimal?>(field, cost, _evidence.DeliveryCharge(found, cost));
         }
 
         private DateOnly Today => CairoTime.Today(receivedAt);
@@ -148,24 +162,26 @@ public sealed class QuoteReader(ITextModel model)
             if (Find(field, when.Quote) is not { } found) return null;
             if (when.InDays is { } days and >= 0 and <= 366)
             {
-                var support = Evidence.Count(found, days);
-                if (support != Support.Yes || Evidence.WorkingDays(Evidence.Normalize(message))) _check.Add(field);
-                return support == Support.No ? null : Today.AddDays(days);
+                if (_evidence.WorkingDays) _check.Add(field);
+                return Keep<DateOnly?>(field, Today.AddDays(days), _evidence.Days(found, days));
             }
-            if (when is { Day: { } day, Month: { } month } && month is >= 1 and <= 12)
+            if (when is { Day: { } day, Month: { } month })
             {
-                if (Evidence.Count(found, day) == Support.No || !Evidence.NamesMonth(found, month)) return Drop<DateOnly?>(field);
-                var year = when.Year ?? Today.Year;
-                if (year is < 2000 or > 2100 || day < 1 || day > DateTime.DaysInMonth(year, month)) return Drop<DateOnly?>(field);
+                // The year comes from the message, not from the model.
+                if (_evidence.Date(found, day, month) is not { } written) return Drop<DateOnly?>(field);
+                if (when.Year is not null && when.Year != written.Year) _check.Add(field);
+                var year = written.Year ?? Today.Year;
+                if (year is < 2000 or > 2100 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return Drop<DateOnly?>(field);
                 var date = new DateOnly(year, month, day);
                 // "5 January", written in December, is next January.
-                return when.Year is null && date < Today.AddDays(-60) ? date.AddYears(1) : date;
+                if (written.Year is not null || date >= Today.AddDays(-60)) return date;
+                return day <= DateTime.DaysInMonth(year + 1, month) ? new DateOnly(year + 1, month, day) : Drop<DateOnly?>(field);
             }
             if (Enum.TryParse<DayOfWeek>(when.Weekday, out var weekday) && Enum.IsDefined(weekday))
             {
                 var ahead = ((int)weekday - (int)Today.DayOfWeek + 7) % 7;
-                if (ahead == 0 || !Evidence.NamesDay(found, weekday)) return Drop<DateOnly?>(field); // "Sunday", written on a Sunday: today or next week?
-                return Today.AddDays(ahead);
+                if (ahead == 0) return Drop<DateOnly?>(field); // "Sunday", written on a Sunday: today or next week?
+                return Keep<DateOnly?>(field, Today.AddDays(ahead), _evidence.Weekday(found, weekday));
             }
             return Drop<DateOnly?>(field);
         }
@@ -175,12 +191,10 @@ public sealed class QuoteReader(ITextModel model)
             const QuoteField field = QuoteField.ValidUntil;
             // "48 hours" sometimes comes back as 2 days. The words decide.
             var inHours = when.InHours ?? when.InDays * 24;
-            if (inHours is { } hours and > 0 and <= 24 * 60 && Evidence.Find(message, when.Quote) is { } found && Evidence.MentionsHours(found))
+            if (inHours is { } hours and > 0 and <= 24 * 60 && _evidence.Find(when.Quote) is { } found && Evidence.MentionsHours(found))
             {
                 Find(field, when.Quote);
-                var support = Evidence.Count(found, hours);
-                if (support != Support.Yes) _check.Add(field);
-                return support == Support.No ? null : receivedAt.AddHours(hours);
+                return Keep<DateTimeOffset?>(field, receivedAt.AddHours(hours), _evidence.Hours(found, hours));
             }
             return Date(field, when) is { } date ? CairoTime.EndOf(date) : null;
         }

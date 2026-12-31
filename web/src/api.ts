@@ -24,7 +24,10 @@ export interface QuoteTerms {
 }
 export type QuoteField = keyof QuoteTerms
 /** What the AI found in a message. Not a quote yet: a person checks it and saves it. */
-export interface Reading { terms: QuoteTerms; check: QuoteField[]; quotes: Partial<Record<QuoteField, string>> }
+export interface Reading { messageId: string; terms: QuoteTerms; check: QuoteField[]; quotes: Partial<Record<QuoteField, string>> }
+/** The newest message of one supplier. unclear lists the fields that stopped the agent. */
+export interface Message { id: string; rfqId: string; text: string; receivedAt: string; state: 'Waiting' | 'NeedsPerson' | 'Quoted'; unclear: QuoteField[] }
+export type AgentOutcome = 'Drafted' | 'WaitingForSuppliers' | 'NeedsPerson' | 'Unfinished'
 export interface Rfq { id: string; supplier: string; round: number; sentAt: string; hasQuote: boolean }
 export interface Score { cost: number; reliability: number; delivery: number; total: number }
 export interface Offer {
@@ -32,6 +35,8 @@ export interface Offer {
   cost: { goodsBeforeVat: number; vat: number; delivery: number; total: number } | null
   extraCostOverCheapest: number | null; score: Score | null; daysLate: number
   record: { onTime: number; total: number; score: number }; problems: QuoteProblem[]
+  /** byAgent means that no person checked the values before they were saved. */
+  source: { byAgent: boolean; message: string | null; newer: string | null }
 }
 export interface Draft {
   id: string; quoteId: string; supplier: string; quantity: number; unit: Unit
@@ -39,7 +44,7 @@ export interface Draft {
   validUntil: string; createdAt: string; decision: DecisionKind | null; decidedBy: string | null; note: string | null
   orderId: string | null; deliveredOn: string | null
 }
-export interface Comparison { request: PurchaseRequest; nextRound: number; rfqs: Rfq[]; offers: Offer[]; drafts: Draft[] }
+export interface Comparison { request: PurchaseRequest; nextRound: number; agentHasWork: boolean; rfqs: Rfq[]; messages: Message[]; offers: Offer[]; drafts: Draft[] }
 export interface AuditExport {
   request: PurchaseRequest
   entries: { occurredAt: string; actorType: 'User' | 'Agent' | 'System'; actor: string | null; action: string; entityId: string; data: Record<string, unknown> }[]

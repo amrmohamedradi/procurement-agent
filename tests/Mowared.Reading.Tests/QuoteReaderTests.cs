@@ -160,6 +160,113 @@ public sealed class QuoteReaderTests
         Assert.Contains(QuoteField.DeliveryCost, perTonne.Check);
     }
 
+    /// <summary>The model may quote too little. The rest of the number is still in the message, and it counts.</summary>
+    [Theory]
+    [InlineData("الطن ب 42000 جنيه", "42", 42)]
+    [InlineData("الطن ب 42000 جنيه", "2000 جنيه", 2000)]
+    [InlineData("الطن ب 42,000 جنيه", "42", 42)]
+    [InlineData("الطن ب 42 الف جنيه", "42", 42)]
+    [InlineData("الطن ب 42 الف جنيه", "42 الف", 42)]
+    [InlineData("الطن ب 42 الف و 300 جنيه", "300", 300)]
+    [InlineData("الكيلو ٤٢ جنيه و٢٥ قرش", "٤٢ جنيه", 42)]
+    [InlineData("الكيلو ٤٢ جنيه و٢٥ قرش", "٢٥", 25)]
+    [InlineData("السعر 43.500 للطن", "43.500", 50000)]
+    [InlineData("الدفع بعد 30 يوم", "30", 30)]
+    [InlineData("خصم 5% على الطن", "5", 5)]
+    [InlineData("الطن ب 99999999999999999999999999999999999999", "99999999999999999999999999999999999999", 42000)]
+    public async Task A_part_of_a_number_is_not_the_number(string message, string quote, int price)
+    {
+        var reading = await Read(message, ("unitPrice", $$"""{"value":{{price}},"quote":"{{quote}}"}"""));
+        Assert.Null(reading.Terms.UnitPrice);
+        Assert.Contains(QuoteField.UnitPrice, reading.Check);
+    }
+
+    [Theory]
+    [InlineData("السعر للألف 1820 جنيه", "1820", 1820, false)] // here the thousand is the unit
+    [InlineData("الطن ب 42 الف جنيه", "42", 42000, false)] // the thousand is right behind the quote
+    [InlineData("الطن ب 42 الف و 300 جنيه", "42 الف", 42000, true)]
+    [InlineData("الطن من 42000 ل 43000 جنيه", "43000", 43000, true)]
+    [InlineData("الطن ب 42 ونص", "42 ونص", 42.5, true)]
+    public async Task Words_after_the_quote_count_too(string message, string quote, double price, bool check)
+    {
+        var reading = await Read(message, ("unitPrice", $$"""{"value":{{price}},"quote":"{{quote}}"}"""));
+        Assert.Equal((decimal)price, reading.Terms.UnitPrice);
+        Assert.Equal(check, reading.Check.Contains(QuoteField.UnitPrice));
+    }
+
+    [Theory]
+    [InlineData(20, "ThousandPieces", true)]
+    [InlineData(20000, "Piece", true)]
+    [InlineData(20, "Piece", false)]
+    [InlineData(20000, "ThousandPieces", false)] // twenty million bricks
+    public async Task Twenty_thousand_bricks_are_twenty_thousands_or_twenty_thousand_pieces(int value, string unit, bool right)
+    {
+        var reading = await Read("عندي 20 الف طوبة", ("quantity", $$"""{"value":{{value}},"quote":"20"}"""), ("quantityUnit", $$"""{"value":"{{unit}}","quote":"الف طوبة"}"""));
+        Assert.Equal(right ? value : null, reading.Terms.Quantity);
+        Assert.Equal(!right, reading.Check.Contains(QuoteField.Quantity));
+    }
+
+    [Theory]
+    [InlineData("الطن 42000 شامل الضريبة", 0, "شامل الضريبة", null, true)]
+    [InlineData("السعر شامل الضريبة والنقل عليكم", 0, "شامل الضريبة والنقل", null, true)]
+    [InlineData("السعر شامل الضريبة والنقل 500 جنيه", 0, "شامل الضريبة والنقل", null, true)]
+    [InlineData("السعر شامل النقل", 0, "شامل النقل", 0, false)]
+    [InlineData("Price 42000, delivered to site at no charge", 0, "delivered to site at no charge", 0, false)]
+    [InlineData("مقدم 5000 جنيه، الطن 42000", 5000, "5000 جنيه", null, true)]
+    [InlineData("السعر شامل النقل 43000 جنيه", 43000, "43000 جنيه", null, true)]
+    [InlineData("النقل ٥٠ جنيه على الطن", 50, "٥٠ جنيه", null, true)] // perUnit is wrongly false in all of these
+    [InlineData("نقل الطن ١٥٠ جنيه", 150, "١٥٠ جنيه", null, true)]
+    [InlineData("الطن 42000 جنيه والنقل 5000 جنيه", 5000, "5000 جنيه", 5000, false)]
+    [InlineData("Transport 4,500 EGP for the order", 4500, "4,500 EGP", 4500, false)]
+    [InlineData("مصاريف النقل: 5 الاف جنيه", 5000, "5 الاف", 5000, false)]
+    [InlineData("النقل 3500 جنيه للنقلة", 3500, "3500 جنيه", 3500, true)] // how many trips?
+    [InlineData("النقل 600 جنيه للنقلة كلها", 600, "600 جنيه", 600, false)]
+    public async Task A_delivery_price_needs_words_about_transport(string message, int value, string quote, int? expected, bool check)
+    {
+        var reading = await Read(message, ("deliveryCost", $$"""{"value":{{value}},"perUnit":false,"quote":"{{quote}}"}"""));
+        Assert.Equal(expected, reading.Terms.DeliveryCost);
+        Assert.Equal(check, reading.Check.Contains(QuoteField.DeliveryCost));
+    }
+
+    [Theory]
+    [InlineData("التسليم 15/1/2028", "15/1", """{"day":15,"month":1}""", "2028-01-15", false)]      // the year was left out of the quote
+    [InlineData("التسليم 15/1", "15/1", """{"day":15,"month":1,"year":2029}""", "2027-01-15", true)] // nobody wrote 2029
+    [InlineData("التسليم 15/1/27", "15/1/27", """{"day":15,"month":1,"year":2027}""", "2027-01-15", false)]
+    [InlineData("التسليم 2027/01/19", "2027/01/19", """{"day":19,"month":1,"year":2027}""", "2027-01-19", false)]
+    [InlineData("التسليم 2/3", "2/3", """{"day":3,"month":2}""", null, true)]                        // the third of February is 3/2
+    [InlineData("التسليم 15/1", "5/1", """{"day":5,"month":1}""", null, true)]
+    [InlineData("التسليم 15 يناير", "5 يناير", """{"day":5,"month":1}""", null, true)]
+    [InlineData("Delivery January 18, 2027", "January 18", """{"day":18,"month":1}""", "2027-01-18", false)]
+    [InlineData("خلال 13 يوم", "3 يوم", """{"inDays":3}""", null, true)]
+    [InlineData("خلال 3 اسابيع", "3 اسابيع", """{"inDays":21}""", "2027-01-31", false)]
+    [InlineData("خلال 3 اسابيع", "3 اسابيع", """{"inDays":3}""", null, true)]
+    [InlineData("خلال 3 اسابيع", "3", """{"inDays":3}""", null, true)]
+    [InlineData("خلال 2 شهر", "2 شهر", """{"inDays":2}""", null, true)]
+    [InlineData("بعد بكره", "بكره", """{"inDays":1}""", null, true)]
+    [InlineData("خلال اسبوعين", "اسبوع", """{"inDays":7}""", null, true)]
+    [InlineData("من 5 ايام ل 10", "5 ايام", """{"inDays":5}""", "2027-01-15", true)]
+    [InlineData("من 3 ل 5 ايام", "3 ل 5 ايام", """{"inDays":5}""", "2027-01-15", false)]
+    [InlineData("الخميس الجاي", "الخميس", """{"weekday":"Thursday"}""", "2027-01-14", true)]          // this week or the next?
+    [InlineData("خلال 99999999999999999999999999999999 يوم", "99999999999999999999999999999999 يوم", """{"inDays":3}""", null, true)]
+    public async Task A_date_must_be_the_one_in_the_message(string message, string quote, string answer, string? expected, bool check)
+    {
+        var json = JsonNode.Parse(answer)!.AsObject();
+        json["quote"] = quote;
+        var reading = await Read(message, ("deliveryDate", json.ToJsonString()));
+        Assert.Equal(expected is null ? null : DateOnly.Parse(expected), reading.Terms.DeliveryDate);
+        Assert.Equal(check, reading.Check.Contains(QuoteField.DeliveryDate));
+    }
+
+    [Theory]
+    [InlineData("السعر مش هيكون شامل الضريبة")]
+    [InlineData("السعر شامل كله ما عدا الضريبة")]
+    public async Task A_no_further_away_still_needs_a_person(string message)
+    {
+        var quote = message.Contains("عدا") ? message : "شامل الضريبة";
+        var reading = await Read(message, ("priceIncludesVat", $$"""{"value":true,"quote":"{{quote}}"}"""));
+        Assert.Contains(QuoteField.PriceIncludesVat, reading.Check);
+    }
+
     [Fact]
     public async Task A_broken_answer_is_asked_again_once_then_handed_to_a_person()
     {

@@ -13,14 +13,17 @@ internal sealed class TenantConnectionInterceptor : DbConnectionInterceptor
     public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData)
     {
         using var command = CreateCommand(connection, eventData.Context);
-        command.ExecuteNonQuery();
+        try { command.ExecuteNonQuery(); }
+        catch { connection.Close(); throw; }
     }
 
     public override async Task ConnectionOpenedAsync(DbConnection connection, ConnectionEndEventData eventData,
         CancellationToken cancellationToken = default)
     {
         await using var command = CreateCommand(connection, eventData.Context);
-        await command.ExecuteNonQueryAsync(cancellationToken);
+        // If the user leaves right now, the connection would stay open without a contractor. Closed, the next use opens it again.
+        try { await command.ExecuteNonQueryAsync(cancellationToken); }
+        catch { await connection.CloseAsync(); throw; }
     }
 
     private static DbCommand CreateCommand(DbConnection connection, DbContext? context)

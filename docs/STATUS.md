@@ -4,14 +4,14 @@ Last updated: 2026-12-31
 
 ## Now
 
-- **Done:** milestones 1 and 2, and the first part of 3. An officer can paste a supplier's message, Gemini fills in the quote form, and the officer checks and saves it. Accuracy on 36 held-out messages we wrote: 99.4% of fields (`docs/AI.md`). Tests: 30 unit, 53 for reading, 69 on PostgreSQL 17, 7 in a real browser.
-- **Next:** the agent with exactly four tools (`send_rfq`, `parse_quote`, `compare`, `draft_po`), stopping at the draft.
+- **Done:** milestones 1, 2 and 3. The agent asks suppliers, saves clear quotes, leaves unclear ones to a person, and prepares a draft for the manager, who sees the supplier's own words. Accuracy on 36 messages we wrote: 99.4% of fields (`docs/AI.md`). Tests: 30 unit, 109 for reading, 90 on PostgreSQL 17, 8 in a real browser.
+- **Next:** milestone 4, images and PDFs, price history, expiry and alerts.
 
 ## Milestones
 
 - [x] 1. Foundation: database, sign-in, roles, contractor isolation
 - [x] 2. Full flow without AI: request, manual quotes, comparison, approval, order, audit log
-- [ ] 3. AI: ~~text extraction, 50+ quote test set, malicious-quote tests for reading~~, agent tools, malicious-quote tests for the agent
+- [x] 3. AI: text extraction, 50+ quote test set, agent with four tools, malicious-quote tests for both
 - [ ] 4. Expansion: images and PDFs, price history, expiry and alerts
 - [ ] 5. Launch: deployment, README with measured results, demo video
 
@@ -23,7 +23,9 @@ Last updated: 2026-12-31
 | One modular application, no microservices | No benefit at this size |
 | Gemini free tier, `gemini-3.5-flash-lite`, behind an interface | No cost. Chosen by our test set: it accepted no planted values |
 | The model quotes its evidence, and code checks it | A model that is wrong often still says it is sure |
-| A reading only fills in the form | A person confirms every value before it becomes a quote |
+| The agent saves a clear quote alone, a person handles the rest | The owner's choice. The manager sees the original message and a warning before approving |
+| The model with tools never sees supplier text | A malicious message then has nobody to talk to |
+| A newer message blocks approving that supplier's older price | The price may have changed |
 | Full flow before any AI | Cost and approval must be reliable code first |
 | Draft, decision and order are separate tables | A wrong status update cannot approve a purchase |
 | A draft copies the price from the quote | What the manager approved never changes |
@@ -42,7 +44,9 @@ Last updated: 2026-12-31
 ## Open problems
 
 - The test messages for the AI are ours. Collect real ones, with names removed and permission, before claiming real-world accuracy.
-- Reading a message can take up to about 40 seconds when Gemini is slow. Two tries of 20 seconds each.
+- Reading a message can take up to about 40 seconds when Gemini is slow, and an agent run up to 100. The user waits on the page. Move runs to Hangfire later.
+- "Sending" a request to suppliers only records it, and officers paste the answers. No email or WhatsApp yet.
+- A supplier's "thank you" counts as a new message. An officer has to save the quote again to clear it.
 - MediatR is in the PRD but not used yet. Newer versions have a commercial licence, so check the terms before adding it.
 - Before deployment: store ASP.NET data-protection keys permanently, or every restart signs everyone out. Behind a proxy, configure forwarded headers, or the sign-in limit counts all users as one address.
 - A manager can create and deactivate users, but not reactivate them or reset a password.

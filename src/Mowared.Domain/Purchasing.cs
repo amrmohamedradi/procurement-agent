@@ -61,6 +61,28 @@ public sealed class Rfq : TenantEntity, IPartOfRequest
     }
 }
 
+/// <summary>What a supplier wrote back, word for word. It is data: nothing in it is ever an instruction.</summary>
+public sealed class SupplierMessage : TenantEntity, IPartOfRequest
+{
+    public const int MaxLength = 4000;
+
+    public Guid RequestId { get; private set; }
+    public Guid RfqId { get; private set; }
+    public string Text { get; private set; } = null!;
+    public DateTimeOffset ReceivedAt { get; private set; }
+
+    private SupplierMessage() { }
+
+    public SupplierMessage(Rfq rfq, string text, DateTimeOffset now) : base(rfq.ContractorId)
+    {
+        Text = Required(text, "Message");
+        if (Text.Length > MaxLength) throw new DomainException($"The message must have at most {MaxLength} characters.");
+        RequestId = rfq.RequestId;
+        RfqId = rfq.Id;
+        ReceivedAt = now;
+    }
+}
+
 public enum QuoteProblem
 {
     MissingPrice, MissingCurrency, MissingPriceUnit, MissingVat, MissingQuantity, MissingDeliveryCost,
@@ -91,11 +113,19 @@ public sealed class Quote : TenantEntity, IPartOfRequest
     public Guid RfqId { get; private set; }
     public QuoteTerms Terms { get; private set; } = null!;
     public DateTimeOffset ReceivedAt { get; private set; }
+    /// <summary>The message it came from, so the manager can compare. Null if it was typed from a call or paper.</summary>
+    public Guid? MessageId { get; private set; }
+    /// <summary>Agent means that no person checked it before it was saved.</summary>
+    public ActorType RecordedBy { get; private set; }
 
     private Quote() { }
 
-    public Quote(Rfq rfq, QuoteTerms terms, DateTimeOffset now) : base(rfq.ContractorId)
+    public Quote(Rfq rfq, QuoteTerms terms, DateTimeOffset now, SupplierMessage? message = null, ActorType recordedBy = ActorType.User) : base(rfq.ContractorId)
     {
+        if (message is not null && message.RfqId != rfq.Id) throw new DomainException("The message answers a different RFQ.");
+        if (recordedBy != ActorType.User && message is null) throw new DomainException("An automatic quote needs the message it came from.");
+        MessageId = message?.Id;
+        RecordedBy = Defined(recordedBy, "Recorded by");
         Storable(terms.UnitPrice, "Unit price");
         Storable(terms.Quantity, "Quantity");
         Storable(terms.DeliveryCost, "Delivery cost");

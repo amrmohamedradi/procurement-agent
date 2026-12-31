@@ -26,6 +26,8 @@ public sealed class ApprovalService(PurchaseStore store)
             var offers = await store.RankOffersAsync(request, now, cancellationToken);
             var offer = offers.Ranked.SingleOrDefault(o => o.Offer.Quote.Id == draft.QuoteId)
                 ?? throw new ConflictException("The supplier has sent a newer quote since this draft. Ask for another round or reject it.");
+            if ((await store.NewerMessagesAsync(request.Id, cancellationToken)).ContainsKey(offer.Offer.Quote.RfqId))
+                throw new ConflictException("The supplier has written again since this quote. Read that message first, then reject this draft or ask for another round.");
             if (offer.Problems.Count > 0)
                 throw new DomainException($"This quote can no longer be purchased: {string.Join(", ", offer.Problems)}.");
         }

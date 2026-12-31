@@ -93,11 +93,28 @@ public class DatabaseRuleTests(DatabaseFixture fixture)
     [InlineData("DELETE FROM audit_entries")]
     [InlineData("UPDATE quotes SET terms_unit_price = 1")]
     [InlineData("DELETE FROM deliveries")]
+    [InlineData("UPDATE supplier_messages SET text = 'x'")]
     [InlineData("TRUNCATE audit_entries")]
     public async Task History_cannot_be_rewritten(string sql)
     {
         await using var db = fixture.OpenAsOwner();
         await Rejects(PostgresErrorCodes.RestrictViolation, () => db.Database.ExecuteSqlRawAsync(sql));
+    }
+
+    [Theory]
+    [InlineData("Agent", null, PostgresErrorCodes.CheckViolation)]         // automatic, but nothing to compare it with
+    [InlineData("Agent", "other", PostgresErrorCodes.ForeignKeyViolation)] // another contractor's message
+    public async Task An_automatic_quote_needs_a_message_of_the_same_rfq(string recordedBy, string? message, string expected)
+    {
+        var (mine, theirs) = (await SaveAsync(fixture), await SaveAsync(fixture));
+        var text = new SupplierMessage(theirs.Rfq, "x", Now);
+        await using (var other = fixture.OpenAsOwner(theirs.Contractor.Id)) { other.Add(text); await other.SaveChangesAsync(); }
+        Guid? messageId = message is null ? null : text.Id;
+        await using var db = fixture.OpenAsOwner();
+        await Rejects(expected, () => db.Database.ExecuteSqlAsync($"""
+            INSERT INTO quotes (id, contractor_id, request_id, rfq_id, received_at, recorded_by, message_id)
+            VALUES ({Guid.NewGuid()}, {mine.Contractor.Id}, {mine.Request.Id}, {mine.Rfq.Id}, {Now}, {recordedBy}, {messageId})
+            """));
     }
 
     // These use the owner connection so that EF Core's own protection is tested without row security behind it.

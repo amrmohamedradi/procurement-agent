@@ -10,7 +10,7 @@ namespace Mowared.Integration.Tests;
 
 /// <summary>Drives whole purchases through HTTP, as the screens will.</summary>
 [Collection("database")]
-public sealed class PurchaseFlowTests : IDisposable
+public sealed partial class PurchaseFlowTests : IDisposable
 {
     private const string Password = "correct-horse-battery";
     private static readonly string Hash = new PasswordHasher<User>().HashPassword(null!, Password);
@@ -402,10 +402,11 @@ public sealed class PurchaseFlowTests : IDisposable
         Assert.Equal(0, comparison.GetProperty("drafts").GetArrayLength());
         Assert.Equal("CollectingQuotes", await Status(c, id));
 
-        var entry = (await Ok(c.Manager.GetAsync($"/api/requests/{id}/audit"))).GetProperty("entries").EnumerateArray().Last();
+        var entries = await History(c, id);
+        Assert.Equal(Message, entries.Single(e => Action(e) == "message.received").GetProperty("data").GetProperty("text").GetString());
+        var entry = entries[^1];
         Assert.Equal("quote.read", entry.GetProperty("action").GetString());
         var data = entry.GetProperty("data");
-        Assert.Equal(Message, data.GetProperty("message").GetString());
         Assert.Equal(700, data.GetProperty("usage").GetProperty("inputTokens").GetInt32());
         Assert.Equal(0.001m, data.GetProperty("usage").GetProperty("estimatedUsd").GetDecimal());
     }
@@ -425,7 +426,7 @@ public sealed class PurchaseFlowTests : IDisposable
         }
         var entries = (await Ok(c.Manager.GetAsync($"/api/requests/{id}/audit"))).GetProperty("entries").EnumerateArray().ToList();
         Assert.Equal(2, entries.Count(e => e.GetProperty("action").GetString() == "quote.read_failed"));
-        Assert.Equal(Message, entries[^1].GetProperty("data").GetProperty("message").GetString());
+        Assert.Equal(Message, Assert.Single(entries, e => Action(e) == "message.received").GetProperty("data").GetProperty("text").GetString());
     }
 
     [Fact]

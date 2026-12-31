@@ -116,6 +116,44 @@ test('a pasted message fills the form, and a person completes and saves it', asy
   await expect(officer.getByText(/Read a message from .* with AI/)).toBeVisible()
 })
 
+test('the assistant works from request to draft, and the manager compares with the message', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@nile.test')
+  const path = await createRequest(officer)
+  const run = officer.getByRole('button', { name: 'Let the assistant continue' })
+  await run.click()
+  await expect(officer.getByText('Waiting for suppliers.')).toBeVisible()
+
+  const rows = officer.getByRole('listitem').filter({ has: officer.getByRole('button', { name: /^Record quote/ }) })
+  const count = await rows.count()
+  const rest = 'عندي 10 طن، النقل مجاني، التسليم خلال 3 ايام والعرض ساري 48 ساعة، الدفع كاش'
+  for (let i = 0; i < count; i++) {
+    await rows.nth(i).getByRole('button', { name: /^Record quote/ }).click()
+    // The last supplier says nothing about VAT.
+    await officer.getByLabel('Supplier’s message').fill(`الطن ب ${900 + i} جنيه${i === count - 1 ? '' : ' شامل الضريبة'}، ${rest}`)
+    await officer.getByRole('button', { name: 'Leave it to the assistant' }).click()
+    await expect(officer.getByText('Message not read yet')).toHaveCount(i + 1)
+  }
+  await run.click()
+  await expect(officer.getByText('Check: Does the price include VAT?')).toBeVisible()
+  await expect(officer.getByRole('row').filter({ hasText: 'Recommended' })).toHaveCount(1)
+
+  const unclear = officer.getByRole('listitem').filter({ hasText: 'Check: Does the price' })
+  await unclear.getByRole('button', { name: /^Record quote/ }).click()
+  await officer.getByRole('button', { name: 'Read the message' }).click()
+  const form = officer.getByRole('form', { name: 'Save quote' })
+  await expect(form.locator('[name=unitPrice]')).toHaveValue(String(900 + count - 1))
+  await form.locator('[name=vat]').selectOption('no')
+  await form.getByRole('button', { name: 'Save quote' }).click()
+  await run.click()
+  await expect(officer.getByRole('heading', { name: 'Waiting for the manager to decide' })).toBeVisible()
+
+  const manager = await signIn(browser, 'manager@nile.test')
+  await manager.goto(path)
+  await expect(manager.getByRole('region', { name: 'Your decision' }).getByText(/الطن ب 90\d جنيه شامل الضريبة/)).toBeVisible()
+  await expect(manager.getByText('no person has checked it')).toBeVisible()
+  await expect(manager.getByRole('button', { name: /^Approve/ })).toBeVisible()
+})
+
 test('supplier text is shown as text and never runs', async ({ browser }) => {
   const officer = await signIn(browser, 'officer@nile.test')
   await createRequest(officer)

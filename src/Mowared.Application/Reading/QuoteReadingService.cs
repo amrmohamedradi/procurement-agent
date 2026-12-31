@@ -3,32 +3,38 @@ using Mowared.Domain;
 
 namespace Mowared.Application.Reading;
 
-/// <summary>
-/// Reads a supplier's message for one RFQ. It saves the message and the result in the history, but never a quote:
-/// a person checks the fields first and then records it with PurchasingService.
-/// </summary>
+/// <summary>Reads a saved supplier message. It never saves a quote.</summary>
 public sealed class QuoteReadingService(PurchaseStore store, QuoteReader reader)
 {
-    public async Task<QuoteReading> ReadAsync(Actor actor, Guid rfqId, string message, CancellationToken cancellationToken)
+    /// <summary>For a person who fills in the form. The result also goes into the history.</summary>
+    public async Task<QuoteReading> ReadAsync(User user, Guid messageId, CancellationToken cancellationToken)
     {
-        if (message.Contains('\0')) throw new DomainException("The message contains an invalid character.");
-        var rfq = await store.Db.Rfqs.SingleOrDefaultAsync(r => r.Id == rfqId, cancellationToken) ?? throw new NotFoundException("RFQ");
-        await store.RequireNotOrderedAsync(rfq.RequestId, cancellationToken);
-        var request = await store.GetRequestAsync(rfq.RequestId, cancellationToken);
-        var material = await store.Db.Materials.SingleAsync(m => m.Id == request.MaterialId, cancellationToken);
-        var supplier = (await store.Db.Suppliers.SingleAsync(s => s.Id == rfq.SupplierId, cancellationToken)).Name;
+        var (message, supplier, reading) = await AskAsync(user, messageId, cancellationToken);
+        store.AuditReading(user, message, supplier, reading, store.Now);
+        await store.SaveAsync(cancellationToken);
+        return reading;
+    }
 
-        // No lock and no transaction here: the model can take seconds and nothing about the purchase changes.
+    /// <summary>For the agent. PurchasingService.SettleAsync writes the reading down together with its result.</summary>
+    public async Task<QuoteReading> ReadForAgentAsync(Guid messageId, CancellationToken cancellationToken) =>
+        (await AskAsync(Actor.Agent, messageId, cancellationToken)).Reading;
+
+    // No lock and no transaction here: the model can take seconds and nothing about the purchase changes.
+    private async Task<(SupplierMessage Message, string Supplier, QuoteReading Reading)> AskAsync(Actor actor, Guid messageId, CancellationToken cancellationToken)
+    {
+        var message = await store.Db.SupplierMessages.SingleOrDefaultAsync(m => m.Id == messageId, cancellationToken) ?? throw new NotFoundException("Message");
+        await store.RequireNotOrderedAsync(message.RequestId, cancellationToken);
+        var request = await store.GetRequestAsync(message.RequestId, cancellationToken);
+        var material = await store.Db.Materials.SingleAsync(m => m.Id == request.MaterialId, cancellationToken);
+        var supplier = await store.SupplierNameAsync(message.RfqId, cancellationToken);
         try
         {
-            var reading = await reader.ReadAsync(message, material, store.Now, cancellationToken);
-            store.Audit(actor, "quote.read", rfq, new { supplier, message, terms = reading.Terms, check = reading.Check, quotes = reading.Quotes, usage = reading.Usage }, store.Now);
-            await store.SaveAsync(cancellationToken);
-            return reading;
+            // "Tomorrow" counts from the day the message came in, not from the day it is read.
+            return (message, supplier, await reader.ReadAsync(message.Text, material, message.ReceivedAt, cancellationToken));
         }
         catch (ModelUnavailableException e)
         {
-            store.Audit(actor, "quote.read_failed", rfq, new { supplier, message, reason = e.Message, usage = e.Usage }, store.Now);
+            store.Audit(actor, "quote.read_failed", message, new { supplier, reason = e.Message, usage = e.Usage }, store.Now);
             await store.SaveAsync(cancellationToken);
             throw;
         }

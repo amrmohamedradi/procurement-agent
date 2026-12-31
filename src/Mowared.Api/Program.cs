@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Mowared.Api;
 using Mowared.Application;
+using Mowared.Application.Agent;
 using Mowared.Application.Reading;
 using Mowared.Domain;
 using Mowared.Infrastructure;
@@ -34,7 +35,10 @@ builder.Services.AddScoped<ApprovalService>();
 builder.Services.AddScoped<QuoteReader>();
 builder.Services.AddScoped<QuoteReadingService>();
 builder.Services.AddSingleton(builder.Configuration.GetSection("Gemini").Get<GeminiOptions>() ?? new GeminiOptions());
-builder.Services.AddHttpClient<ITextModel, GeminiModel>(http => http.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddHttpClient<GeminiModel>(http => http.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddTransient<ITextModel>(services => services.GetRequiredService<GeminiModel>());
+builder.Services.AddTransient<IAgentModel>(services => services.GetRequiredService<GeminiModel>());
+builder.Services.AddScoped<PurchasingAgent>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false); // 400, not 500, in Development too

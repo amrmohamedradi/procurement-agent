@@ -483,9 +483,21 @@ namespace Mowared.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("contractor_id");
 
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
                     b.Property<DateTimeOffset>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("User")
+                        .HasColumnName("recorded_by");
 
                     b.Property<Guid>("RequestId")
                         .HasColumnType("uuid")
@@ -555,10 +567,16 @@ namespace Mowared.Infrastructure.Migrations
                     b.HasAlternateKey("ContractorId", "Id", "RequestId")
                         .HasName("ak_quotes_contractor_id_id_request_id");
 
+                    b.HasIndex("ContractorId", "MessageId", "RfqId")
+                        .HasDatabaseName("ix_quotes_contractor_id_message_id_rfq_id");
+
                     b.HasIndex("ContractorId", "RfqId", "RequestId")
                         .HasDatabaseName("ix_quotes_contractor_id_rfq_id_request_id");
 
-                    b.ToTable("quotes", (string)null);
+                    b.ToTable("quotes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quotes_automatic_needs_message", "recorded_by = 'User' OR message_id IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("Mowared.Domain.Rfq", b =>
@@ -700,6 +718,50 @@ namespace Mowared.Infrastructure.Migrations
                         .HasDatabaseName("ix_supplier_materials_contractor_id_supplier_id_material_id");
 
                     b.ToTable("supplier_materials", (string)null);
+                });
+
+            modelBuilder.Entity("Mowared.Domain.SupplierMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ContractorId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("contractor_id");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("RfqId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rfq_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_supplier_messages");
+
+                    b.HasAlternateKey("ContractorId", "Id")
+                        .HasName("ak_supplier_messages_contractor_id_id");
+
+                    b.HasAlternateKey("ContractorId", "Id", "RfqId")
+                        .HasName("ak_supplier_messages_contractor_id_id_rfq_id");
+
+                    b.HasIndex("ContractorId", "RfqId", "RequestId")
+                        .HasDatabaseName("ix_supplier_messages_contractor_id_rfq_id_request_id");
+
+                    b.ToTable("supplier_messages", (string)null);
                 });
 
             modelBuilder.Entity("Mowared.Domain.User", b =>
@@ -919,6 +981,13 @@ namespace Mowared.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_quotes_contractors_contractor_id");
 
+                    b.HasOne("Mowared.Domain.SupplierMessage", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId", "MessageId", "RfqId")
+                        .HasPrincipalKey("ContractorId", "Id", "RfqId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_quotes_supplier_messages_contractor_id_message_id_rfq_id");
+
                     b.HasOne("Mowared.Domain.Rfq", null)
                         .WithMany()
                         .HasForeignKey("ContractorId", "RfqId", "RequestId")
@@ -998,6 +1067,24 @@ namespace Mowared.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_supplier_materials_suppliers_contractor_id_supplier_id");
+                });
+
+            modelBuilder.Entity("Mowared.Domain.SupplierMessage", b =>
+                {
+                    b.HasOne("Mowared.Domain.Contractor", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_supplier_messages_contractors_contractor_id");
+
+                    b.HasOne("Mowared.Domain.Rfq", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId", "RfqId", "RequestId")
+                        .HasPrincipalKey("ContractorId", "Id", "RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_supplier_messages_rfqs_contractor_id_rfq_id_request_id");
                 });
 
             modelBuilder.Entity("Mowared.Domain.User", b =>

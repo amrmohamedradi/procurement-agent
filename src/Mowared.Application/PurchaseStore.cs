@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Mowared.Application.Reading;
 using Mowared.Domain;
 using Mowared.Infrastructure;
 using Npgsql;
@@ -11,7 +12,7 @@ namespace Mowared.Application;
 public sealed record CurrentOffers(Contractor Contractor, IReadOnlyList<RankedOffer> Ranked);
 
 /// <summary>Database steps shared by PurchasingService and ApprovalService.</summary>
-public sealed class PurchaseStore(MowaredDbContext db, TimeProvider clock)
+public sealed partial class PurchaseStore(MowaredDbContext db, TimeProvider clock)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -36,6 +37,9 @@ public sealed class PurchaseStore(MowaredDbContext db, TimeProvider clock)
     public void Audit(Actor actor, string action, TenantEntity target, object data, DateTimeOffset now) =>
         db.Add(new AuditEntry(actor, action, target, JsonSerializer.Serialize(data, Json), now));
 
+    public void AuditReading(Actor actor, SupplierMessage message, string supplier, QuoteReading reading, DateTimeOffset now) =>
+        Audit(actor, "quote.read", message, new { supplier, terms = reading.Terms, check = reading.Check, quotes = reading.Quotes, usage = reading.Usage }, now);
+
     public async Task SaveAsync(CancellationToken cancellationToken, string conflict = "This was already done.", string? blocked = null)
     {
         try
@@ -54,6 +58,9 @@ public sealed class PurchaseStore(MowaredDbContext db, TimeProvider clock)
 
     public async Task<MaterialRequest> GetRequestAsync(Guid id, CancellationToken cancellationToken) =>
         await db.MaterialRequests.SingleOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("Request");
+
+    public Task<string> SupplierNameAsync(Guid rfqId, CancellationToken cancellationToken) =>
+        (from rfq in db.Rfqs where rfq.Id == rfqId join supplier in db.Suppliers on rfq.SupplierId equals supplier.Id select supplier.Name).SingleAsync(cancellationToken);
 
     public async Task RequireNotOrderedAsync(Guid requestId, CancellationToken cancellationToken)
     {

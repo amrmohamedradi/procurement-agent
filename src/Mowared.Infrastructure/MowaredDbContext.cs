@@ -23,6 +23,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
     public DbSet<SupplierMaterial> SupplierMaterials => Set<SupplierMaterial>();
     public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
     public DbSet<Rfq> Rfqs => Set<Rfq>();
+    public DbSet<SupplierMessage> SupplierMessages => Set<SupplierMessage>();
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<PurchaseDraft> PurchaseDrafts => Set<PurchaseDraft>();
     public DbSet<Decision> Decisions => Set<Decision>();
@@ -72,8 +73,24 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
 
         // From here each foreign key also carries RequestId, so a draft, decision and order
         // can only ever be about the same request as the quote they came from.
+        Tenant<SupplierMessage>(builder, e =>
+        {
+            e.Property(x => x.Text).HasMaxLength(SupplierMessage.MaxLength);
+            e.HasOne<Rfq>().WithMany()
+                .HasForeignKey(x => new { x.ContractorId, x.RfqId, x.RequestId })
+                .HasPrincipalKey(x => new { x.ContractorId, x.Id, x.RequestId })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         Tenant<Quote>(builder, e =>
         {
+            e.Property(x => x.RecordedBy).HasDefaultValue(ActorType.User).HasSentinel((ActorType)(-1));
+            e.ToTable(t => t.HasCheckConstraint("ck_quotes_automatic_needs_message", "recorded_by = 'User' OR message_id IS NOT NULL"));
+            // The key includes the RFQ, so a quote cannot point at another supplier's message.
+            e.HasOne<SupplierMessage>().WithMany()
+                .HasForeignKey(x => new { x.ContractorId, x.MessageId, x.RfqId })
+                .HasPrincipalKey(x => new { x.ContractorId, x.Id, x.RfqId })
+                .OnDelete(DeleteBehavior.Restrict);
             e.ComplexProperty(x => x.Terms, terms => terms.Property(x => x.Currency).HasMaxLength(3));
             e.HasOne<Rfq>().WithMany()
                 .HasForeignKey(x => new { x.ContractorId, x.RfqId, x.RequestId })

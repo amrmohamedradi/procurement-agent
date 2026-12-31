@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL, 14 tables. Every table except `contractors` has a `contractor_id`.
+PostgreSQL, 15 tables. Every table except `contractors` has a `contractor_id`.
 
 ```mermaid
 erDiagram
@@ -13,7 +13,9 @@ erDiagram
     users ||--o{ material_requests : creates
     material_requests ||--o{ rfqs : "sent as"
     suppliers ||--o{ rfqs : receives
+    rfqs ||--o{ supplier_messages : "answered in"
     rfqs ||--o{ quotes : "answered by"
+    supplier_messages |o--o{ quotes : "source of"
     quotes ||--o{ purchase_drafts : "prepared as"
     purchase_drafts ||--o| decisions : "decided by"
     users ||--o{ decisions : makes
@@ -37,6 +39,12 @@ If the supplier sends a corrected quote later, the record of what the manager ap
 **Missing quote fields are `NULL`.**
 `NULL` means "the supplier did not say". A quote with missing terms cannot become a draft until a person completes it.
 
+**A quote remembers its message and who recorded it.**
+`recorded_by` is `Agent` when no person checked the quote. Such a quote must point to the message it came from, so the manager can always compare the two.
+
+**What happened to a message is worked out, not stored.**
+A message is open until a quote covers it. No status column can go wrong. An open message blocks the agent's draft, and blocks the approval of an older price from the same supplier.
+
 **Suppliers and materials belong to one contractor.**
 This repeats some data, but prices and delivery history can never mix.
 
@@ -48,7 +56,9 @@ This repeats some data, but prices and delivery history can never mix.
 | No approval of an expired quote | `Decision` constructor | `check_decision` trigger |
 | No order without an approval | `PurchaseOrder` constructor | Foreign key and check |
 | One decision per draft, one order per request | | Unique indexes |
-| Quotes, drafts, decisions, orders, deliveries and audit never change | No setters | `write_once` triggers |
+| An automatic quote has a source message | `Quote` constructor | Check, and a foreign key to the same RFQ |
+| No approval while the supplier has written again | `ApprovalService`, under the lock | |
+| Messages, quotes, drafts, decisions, orders, deliveries and audit never change | No setters | `write_once` triggers |
 | Rows never link across contractors | Constructors | Composite foreign keys |
 | A contractor changes only its own rows | `SaveChanges` guard, and `contractor_id` in every update | Row-level security |
 | A contractor reads only its own rows | EF Core query filters | Row-level security |
