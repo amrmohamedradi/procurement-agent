@@ -20,8 +20,17 @@ public sealed class TestClock : TimeProvider
 
 /// <summary>The real API on the test database, with a clock that tests can move.</summary>
 /// <summary>Answers with whatever the test put in Answer. Null means the service is down.</summary>
-public sealed class FakeModel : ITextModel
+public sealed class FakeModel : ITextModel, IFileModel
 {
+    /// <summary>The text "seen" in any file. Null means that nothing could be read.</summary>
+    public string? Seen { get; set; }
+    public int Looks { get; private set; }
+    public Task<ModelReply> LookAsync(string instructions, byte[] content, string contentType, CancellationToken cancellationToken)
+    {
+        Looks++;
+        return Seen is null ? throw new ModelUnavailableException("The fake is off.") : Task.FromResult(new ModelReply(Seen, 900, 200));
+    }
+
     public string? Answer { set => Reply = _ => value; }
     public Func<string, string?> Reply { get; set; } = _ => null;
     public int Calls { get; private set; }
@@ -64,6 +73,7 @@ public sealed class TestApp(DatabaseFixture fixture, int signInAttempts = 100_00
         .UseSetting("ConnectionStrings:App", connection ?? fixture.AppConnection)
         .UseSetting("SignIn:AttemptsPerMinute", signInAttempts.ToString())
         .UseSetting("Gemini:ReadingsPerMinute", readings.ToString())
+        .UseSetting("Renewals:EveryMinutes", "0") // tests start it themselves
         .UseSetting("Gemini:AgentRunsPerMinute", readings.ToString())
         .ConfigureLogging(logging => logging.ClearProviders()) // expected errors would fill the Windows event log
         .ConfigureTestServices(services =>
@@ -71,6 +81,7 @@ public sealed class TestApp(DatabaseFixture fixture, int signInAttempts = 100_00
             services.AddSingleton<TimeProvider>(Clock);
             services.AddSingleton<IAgentModel>(Agent);
             services.AddSingleton<ITextModel>(Model); // tests never call Google
+            services.AddSingleton<IFileModel>(Model);
             // Some tests jump forward by days and are not about session length.
             services.PostConfigureAll<CookieAuthenticationOptions>(o => o.ExpireTimeSpan = TimeSpan.FromDays(365));
         });

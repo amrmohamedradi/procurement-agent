@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL, 15 tables. Every table except `contractors` has a `contractor_id`.
+PostgreSQL, 16 tables. Every table except `contractors` has a `contractor_id`.
 
 ```mermaid
 erDiagram
@@ -14,6 +14,7 @@ erDiagram
     material_requests ||--o{ rfqs : "sent as"
     suppliers ||--o{ rfqs : receives
     rfqs ||--o{ supplier_messages : "answered in"
+    supplier_messages ||--o| message_files : "sent as"
     rfqs ||--o{ quotes : "answered by"
     supplier_messages |o--o{ quotes : "source of"
     quotes ||--o{ purchase_drafts : "prepared as"
@@ -45,6 +46,15 @@ If the supplier sends a corrected quote later, the record of what the manager ap
 **What happened to a message is worked out, not stored.**
 A message is open until a quote covers it. No status column can go wrong. An open message blocks the agent's draft, and blocks the approval of an older price from the same supplier.
 
+**A photo or PDF has its own table.**
+Otherwise loading a list of messages would load megabytes. The message keeps the text that the AI copied, which is empty if it could not be read. Files live in PostgreSQL, so one backup and one set of rules covers everything. With many files, object storage would be cheaper.
+
+**Alerts and usual prices are worked out, not stored.**
+An alert disappears when its reason does.
+
+**A renewal is an RFQ with a mark.**
+`is_renewal` means that only one supplier was asked, because their price was about to expire. It never counts as a round for everyone.
+
 **Suppliers and materials belong to one contractor.**
 This repeats some data, but prices and delivery history can never mix.
 
@@ -57,8 +67,10 @@ This repeats some data, but prices and delivery history can never mix.
 | No order without an approval | `PurchaseOrder` constructor | Foreign key and check |
 | One decision per draft, one order per request | | Unique indexes |
 | An automatic quote has a source message | `Quote` constructor | Check, and a foreign key to the same RFQ |
+| A quote from a file needs a person | `Quote` constructor | |
+| Files are images or PDFs of at most 5 MB | `MessageFile`, from the first bytes | Checks |
 | No approval while the supplier has written again | `ApprovalService`, under the lock | |
-| Messages, quotes, drafts, decisions, orders, deliveries and audit never change | No setters | `write_once` triggers |
+| Messages, files, quotes, drafts, decisions, orders, deliveries and audit never change | No setters | `write_once` triggers |
 | Rows never link across contractors | Constructors | Composite foreign keys |
 | A contractor changes only its own rows | `SaveChanges` guard, and `contractor_id` in every update | Row-level security |
 | A contractor reads only its own rows | EF Core query filters | Row-level security |
@@ -72,7 +84,7 @@ This repeats some data, but prices and delivery history can never mix.
 
 On every connection the API tells PostgreSQL which contractor it works for. Row-level security then hides all other rows, even from raw SQL. With no contractor set, nothing is visible.
 
-Before sign-in the contractor is unknown. One function, `find_sign_in`, returns two ids for one exact email. It is the only way past row-level security.
+Before sign-in the contractor is unknown. One function, `find_sign_in`, returns two ids for one exact email. A second function, `list_contractor_ids`, tells the renewal worker which contractors exist, by id only. The worker then handles them one at a time under the normal rules. These two are the only ways past row-level security.
 
 ## Known limits
 

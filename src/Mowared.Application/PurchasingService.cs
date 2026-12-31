@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Mowared.Application.Reading;
 using Mowared.Domain;
@@ -64,9 +65,37 @@ public sealed class PurchasingService(PurchaseStore store)
         var now = store.Now;
         var message = new SupplierMessage(rfq, text, now);
         var last = await store.Db.SupplierMessages.Where(m => m.RfqId == rfqId).OrderByDescending(m => m.ReceivedAt).ThenByDescending(m => m.Id).FirstOrDefaultAsync(cancellationToken);
-        if (last?.Text == message.Text) return last;
+        if (last is { HasFile: false } && last.Text == message.Text) return last;
         store.Db.Add(message);
         store.Audit(actor, "message.received", message, new { supplier = await store.SupplierNameAsync(rfqId, cancellationToken), text = message.Text }, now);
+        await store.SaveAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return message;
+    }
+
+    /// <summary>The newest message, if it is this very file and its text was read. Then it is not paid for twice.</summary>
+    public async Task<SupplierMessage?> FindSameFileAsync(Guid rfqId, byte[] content, CancellationToken cancellationToken)
+    {
+        await RequireOpenAsync(await store.Db.Rfqs.SingleOrDefaultAsync(r => r.Id == rfqId, cancellationToken) ?? throw new NotFoundException("RFQ"), cancellationToken);
+        var last = await store.Db.SupplierMessages.Where(m => m.RfqId == rfqId).OrderByDescending(m => m.ReceivedAt).ThenByDescending(m => m.Id).FirstOrDefaultAsync(cancellationToken);
+        return last is { HasFile: true, Text: not "" } && await store.Db.MessageFiles.AnyAsync(f => f.MessageId == last.Id && f.Content == content, cancellationToken) ? last : null;
+    }
+
+    /// <summary>Keeps the supplier's file, together with its text if a model could copy it.</summary>
+    public async Task<SupplierMessage> RecordFileAsync(User user, Guid rfqId, string? name, byte[] content, string text, CancellationToken cancellationToken)
+    {
+        var rfq = await store.Db.Rfqs.SingleOrDefaultAsync(r => r.Id == rfqId, cancellationToken) ?? throw new NotFoundException("RFQ");
+        await using var transaction = await store.LockAsync(rfq.RequestId, cancellationToken);
+        await RequireOpenAsync(rfq, cancellationToken);
+        var now = store.Now;
+        var message = new SupplierMessage(rfq, text, now, hasFile: true);
+        var file = new MessageFile(message, name, content);
+        store.Db.AddRange(message, file);
+        store.Audit(user, "message.received", message, new
+        {
+            supplier = await store.SupplierNameAsync(rfqId, cancellationToken), text = message.Text,
+            file = new { file.Name, file.ContentType, bytes = content.Length, sha256 = Convert.ToHexStringLower(SHA256.HashData(content)) },
+        }, now);
         await store.SaveAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return message;

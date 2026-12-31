@@ -2,7 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace Mowared.Application.Reading;
 
-public sealed record ModelReply(string Text, int InputTokens, int OutputTokens);
+/// <param name="Complete">False if the model stopped early, for example at its length limit.</param>
+public sealed record ModelReply(string Text, int InputTokens, int OutputTokens, bool Complete = true);
 
 /// <summary>A language model that answers with JSON. Gemini in the app, a fake or saved replies in tests.</summary>
 public interface ITextModel

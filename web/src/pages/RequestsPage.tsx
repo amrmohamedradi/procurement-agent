@@ -1,8 +1,8 @@
 import { ChevronLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import type { PurchaseRequest, RequestStatus, Role, User } from '../api'
-import { useRequests } from '../data'
+import type { Alert, PurchaseRequest, RequestStatus, Role, User } from '../api'
+import { useAlerts, useNow, useRequests } from '../data'
 import { useI18n } from '../i18n'
 import { Button, buttonClass, Loaded, Status } from '../ui'
 
@@ -14,6 +14,7 @@ const shortList = 5
 export function RequestsPage({ user }: { user: User }) {
   const { t } = useI18n()
   const requests = useRequests()
+  const alerts = useAlerts(user.role !== 'SiteEngineer')
   const mine = waitingFor[user.role]
   return (
     <>
@@ -21,6 +22,7 @@ export function RequestsPage({ user }: { user: User }) {
         <h1 className="text-2xl">{t('requests')}</h1>
         <Link to="/requests/new" className={buttonClass('primary')}><Plus aria-hidden className="size-4" />{t('newRequest')}</Link>
       </div>
+      {alerts.data && alerts.data.length > 0 && <Alerts all={alerts.data} />}
       <Loaded query={requests}>{(all) => all.length === 0
         ? <div className="max-w-prose"><h2 className="text-lg">{t('noRequests')}</h2><p className="text-soft">{t('noRequestsHelp')}</p></div>
         : <div className="grid gap-10">
@@ -30,6 +32,35 @@ export function RequestsPage({ user }: { user: User }) {
           </div>}
       </Loaded>
     </>
+  )
+}
+
+const urgent: Alert['kind'][] = ['DeliveryOverdue', 'DraftExpired']
+
+/** One row per purchase, with every reason under it. The server sorts by urgency. */
+function Alerts({ all }: { all: Alert[] }) {
+  const { t, amount, language, left, moment, percent } = useI18n()
+  const now = useNow()
+  const [open, setOpen] = useState(false)
+  const purchases = [...new Set(all.map((a) => a.requestId))].map((id) => all.filter((a) => a.requestId === id))
+  const reason = (a: Alert) => t(a.kind === 'PriceFar' && a.difference! < 0 ? 'PriceFarBelow' : a.kind, {
+    s: a.supplier, p: a.difference === null ? '' : percent(Math.abs(a.difference)), left: a.until ? left(a.until, now) : '', d: a.until ? moment(a.until) : '',
+  })
+  return (
+    <section className="mb-10">
+      <h2 className="mb-2 flex items-baseline gap-2 text-lg">{t('alerts')}<span className="text-sm font-normal text-soft">{purchases.length}</span></h2>
+      <ul className="divide-y divide-line border-y border-line bg-sheet">
+        {(open ? purchases : purchases.slice(0, shortList)).map((alerts) => (
+          <li key={alerts[0]!.requestId}>
+            <Link to={`/requests/${alerts[0]!.requestId}`} className="grid min-h-16 items-baseline gap-x-6 px-3 py-3 hover:bg-sunk sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] sm:px-4">
+              <span><span className="font-medium">{amount(alerts[0]!.quantity, alerts[0]!.unit)} {language === 'ar' ? alerts[0]!.materialAr : alerts[0]!.materialEn}</span> <bdi className="block truncate text-sm text-soft">{alerts[0]!.site}</bdi></span>
+              <span className="grid gap-0.5">{alerts.map((a) => <span key={a.kind + a.supplier} className={urgent.includes(a.kind) ? 'text-bad' : 'text-warn'}>{reason(a)}</span>)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {!open && purchases.length > shortList && <Button kind="quiet" className="mt-1" onClick={() => setOpen(true)}>{t('showAll', { n: purchases.length })}</Button>}
+    </section>
   )
 }
 

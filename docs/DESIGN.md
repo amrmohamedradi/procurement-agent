@@ -14,6 +14,8 @@ So: a light page, dark ink, dense but calm tables, and one highlighter colour.
 - No gradients, glass, decorative icons, or pop-up windows. Confirmations and forms open in place.
 - Approving takes two steps and says that it cannot be undone.
 - A value the supplier did not state is shown as "Not stated", never as zero or a blank.
+- The price chart uses one colour. It answers "is this price normal", so choosing a supplier darkens theirs and fades the rest. The same numbers are in a table below it.
+- A supplier's file is shown before the text the AI copied from it, because only the file can be trusted.
 - Never round money silently. Piastres are shown when there are any.
 - Touch targets are at least 44 px, focus is always visible, and reduced motion is respected.
 

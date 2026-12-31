@@ -1,16 +1,17 @@
 import { ChevronDown } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
-import { post, type Offer, type PurchaseRequest } from '../api'
-import { useAction } from '../data'
+import { post, type Market, type Offer, type PurchaseRequest } from '../api'
+import { useAction, useNow } from '../data'
 import { useI18n, type Key } from '../i18n'
 import { Button, Fact, Notice } from '../ui'
-import { Arrival, DeliveryRecord, SourceMessage } from './shared'
+import { Arrival, DeliveryRecord, MarketWarning, SourceMessage } from './shared'
 
 const weights: [Key, 'cost' | 'reliability' | 'delivery', number][] =
   [['scoreCost', 'cost', 60], ['scoreReliability', 'reliability', 25], ['scoreDelivery', 'delivery', 15]]
 
-export function ComparisonTable({ request, offers, canPrepare, closed }: { request: PurchaseRequest; offers: Offer[]; canPrepare: boolean; closed: boolean }) {
-  const { t, money, more: plus, day, number, error, list } = useI18n()
+export function ComparisonTable({ request, offers, market, canPrepare, closed }: { request: PurchaseRequest; offers: Offer[]; market: Market | null; canPrepare: boolean; closed: boolean }) {
+  const { t, money, more: plus, day, number, error, list, left } = useI18n()
+  const now = useNow()
   const [open, setOpen] = useState<string | null>(null)
   const prepare = useAction((quoteId: string) => post(`/requests/${request.id}/drafts`, { quoteId }), () => window.scrollTo({ top: 0 }))
   // After the order the scores mean nothing: every quote expires sooner or later.
@@ -46,10 +47,12 @@ export function ComparisonTable({ request, offers, canPrepare, closed }: { reque
                   <th scope="row" className="px-3 py-3 text-start align-top font-semibold max-lg:col-span-2 max-lg:p-0">
                     <bdi className={o.recommended ? 'bg-marker box-decoration-clone px-1.5' : ''}>{o.supplier}</bdi>
                     {o.recommended && <span className="block text-sm font-medium max-lg:ms-2 max-lg:inline">{t('recommended')}</span>}
+                    <span className={`block text-sm font-normal ${Date.parse(o.terms.validUntil!) - now < 86_400_000 ? 'text-warn' : 'text-soft'}`}>{t('validity')} {left(o.terms.validUntil!, now)}</span>
                   </th>
                   <Cell label={t('total')}>
                     <span className="font-semibold whitespace-nowrap">{money(o.cost!.total)}</span>
                     <span className="block text-sm text-soft">{o.extraCostOverCheapest ? plus(o.extraCostOverCheapest) : t('cheapest')}</span>
+                    {o.market?.far && <span className="block text-sm text-warn"><MarketWarning offer={o} /></span>}
                   </Cell>
                   <Cell label={t('arrives')}><span className="whitespace-nowrap">{day(o.terms.deliveryDate!)}</span><span className="block text-sm"><Arrival date={o.terms.deliveryDate!} neededBy={request.neededBy} /></span></Cell>
                   <Cell label={t('record')}><DeliveryRecord record={o.record} /></Cell>
@@ -61,7 +64,7 @@ export function ComparisonTable({ request, offers, canPrepare, closed }: { reque
                     </div>
                   </td>
                 </tr>
-                {open === o.quoteId && <tr id={`offer-${o.quoteId}`} className="max-lg:block"><td colSpan={6} className="bg-sunk px-3 py-5 max-lg:block sm:px-5"><Details offer={o} /></td></tr>}
+                {open === o.quoteId && <tr id={`offer-${o.quoteId}`} className="max-lg:block"><td colSpan={6} className="bg-sunk px-3 py-5 max-lg:block sm:px-5"><Details offer={o} market={market} /></td></tr>}
               </Fragment>
             ))}
           </tbody>
@@ -78,7 +81,7 @@ export function ComparisonTable({ request, offers, canPrepare, closed }: { reque
                   <p><bdi className="font-medium">{o.supplier}</bdi> <span className="ms-2 text-warn">{closed ? '' : list(o.problems.map((p) => t(p)))}</span></p>
                   {more(o)}
                 </div>
-                {open === o.quoteId && <div id={`offer-${o.quoteId}`} className="bg-sunk px-3 py-5 sm:px-5"><Details offer={o} /></div>}
+                {open === o.quoteId && <div id={`offer-${o.quoteId}`} className="bg-sunk px-3 py-5 sm:px-5"><Details offer={o} market={market} /></div>}
               </li>
             ))}
           </ul>
@@ -92,8 +95,8 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   return <td className="px-3 py-3 align-top max-lg:p-0"><span aria-hidden className="block text-sm text-soft lg:hidden">{label}</span>{children}</td>
 }
 
-function Details({ offer }: { offer: Offer }) {
-  const { t, number, money, amount, day, moment } = useI18n()
+function Details({ offer, market }: { offer: Offer; market: Market | null }) {
+  const { t, number, money, amount, day, moment, percent } = useI18n()
   const { terms, cost, score } = offer
   const missing = <span className="text-warn">{t('notStated')}</span>
   return (
@@ -108,9 +111,13 @@ function Details({ offer }: { offer: Offer }) {
         <Fact label={t('deliveryDate')}>{terms.deliveryDate ? day(terms.deliveryDate) : missing}</Fact>
         <Fact label={t('paymentTerms')}>{terms.paymentTerms ? <bdi>{terms.paymentTerms}</bdi> : missing}</Fact>
         <Fact label={t('validUntil')}>{terms.validUntil ? moment(terms.validUntil) : missing}</Fact>
+        {offer.market && market && <Fact label={t('marketCheck', { d: market.days })}>
+          {offer.market.difference === 0 ? t('sameAsMarket') : t(offer.market.difference > 0 ? 'priceAbove' : 'priceBelow', { p: percent(Math.abs(offer.market.difference)) })}
+          <span className="block text-sm text-soft">{t('marketIs', { x: money(market.median), unit: t(`per_${market.unit}`), n: market.quotes, d: market.days })}</span>
+        </Fact>}
         {cost && <><Fact label={t('goods')}>{money(cost.goodsBeforeVat)}</Fact><Fact label={t('vat')}>{money(cost.vat)}</Fact></>}
       </dl>
-      {offer.source.message && <div className="grid content-start gap-2 lg:order-last lg:col-span-2"><SourceMessage text={offer.source.message} />{offer.source.byAgent && <p className="text-sm text-warn">{t('uncheckedPrice')}</p>}</div>}
+      {offer.source.message !== null && <div className="grid content-start gap-2 lg:order-last lg:col-span-2"><SourceMessage text={offer.source.message} file={offer.source.file} />{offer.source.byAgent && <p className="text-sm text-warn">{t('uncheckedPrice')}</p>}</div>}
       {score && (
         <div>
           <h3 className="mb-2">{t('whyScore')}</h3>

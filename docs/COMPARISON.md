@@ -44,7 +44,24 @@ For the example, with the demo delivery history:
 
 Ties go to the lower cost, then the earlier delivery date.
 
+## Usual price: a warning, not a score
+
+Each price is also compared with what this contractor was quoted lately for the same material:
+
+- Unit price before VAT and without delivery, in the material's own unit, EGP only.
+- The last price of each supplier in each **other** purchase of the last 30 days. The quotes being judged never set their own standard.
+- The usual price is the median, so one absurd quote does not move it. With fewer than 3 quotes there is no usual price.
+- More than 10% above or below is "far". Too cheap counts too: it may be a mistake or a wrong unit.
+
+A far price is marked for the officer and the manager. The agent does not draft it and leaves it to a person. People may still go on.
+
+## Expiry
+
+Each quote shows how long it is still valid. In the last quarter of that time, and at most a day before the end, the system asks that supplier again, once. The old price stays valid until it ends or the supplier answers. Nobody is asked if the quote was incomplete, refused or bought, if the supplier already wrote again, or if the needed-by date has passed.
+
 ## Known limits
+
+- The 10% and the 30 days were chosen by judgement. If the whole market jumps, many good quotes are marked until the median catches up.
 
 - Reliability has a strong effect. A supplier with 10 of 10 on time scores 91.7, against 50 for a new one. That gap is worth 10.4 points, enough to beat a price about 17% lower. The weights were chosen by judgement and should be tested with real buyers.
 - Reliability looks at dates only, not at quality or missing quantities. Old and recent deliveries count the same.

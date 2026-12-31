@@ -24,6 +24,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
     public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
     public DbSet<Rfq> Rfqs => Set<Rfq>();
     public DbSet<SupplierMessage> SupplierMessages => Set<SupplierMessage>();
+    public DbSet<MessageFile> MessageFiles => Set<MessageFile>();
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<PurchaseDraft> PurchaseDrafts => Set<PurchaseDraft>();
     public DbSet<Decision> Decisions => Set<Decision>();
@@ -76,10 +77,25 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
         Tenant<SupplierMessage>(builder, e =>
         {
             e.Property(x => x.Text).HasMaxLength(SupplierMessage.MaxLength);
+            e.ToTable(t => t.HasCheckConstraint("ck_supplier_messages_not_empty", "has_file OR text <> ''"));
             e.HasOne<Rfq>().WithMany()
                 .HasForeignKey(x => new { x.ContractorId, x.RfqId, x.RequestId })
                 .HasPrincipalKey(x => new { x.ContractorId, x.Id, x.RequestId })
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // In its own table, so loading messages never loads megabytes of pictures.
+        Tenant<MessageFile>(builder, e =>
+        {
+            e.HasIndex(x => x.MessageId).IsUnique();
+            e.Property(x => x.Name).HasMaxLength(200);
+            e.Property(x => x.ContentType).HasMaxLength(50);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_message_files_type", "content_type IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')");
+                t.HasCheckConstraint("ck_message_files_size", $"octet_length(content) BETWEEN 1 AND {MessageFile.MaxBytes}");
+            });
+            References<MessageFile, SupplierMessage>(e, x => new { x.ContractorId, x.MessageId });
         });
 
         Tenant<Quote>(builder, e =>

@@ -39,17 +39,21 @@ public sealed class MaterialRequest : TenantEntity, IPartOfRequest
     }
 }
 
-/// <summary>One request for quote, sent to one supplier. "Another round" adds rows with a higher Round.</summary>
+/// <summary>
+/// One request for quote, sent to one supplier. "Another round" adds rows with a higher Round.
+/// A renewal asks only one supplier, because their price is about to expire.
+/// </summary>
 public sealed class Rfq : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid SupplierId { get; private set; }
     public int Round { get; private set; }
     public DateTimeOffset SentAt { get; private set; }
+    public bool IsRenewal { get; private set; }
 
     private Rfq() { }
 
-    public Rfq(MaterialRequest request, Supplier supplier, int round, DateTimeOffset now) : base(request.ContractorId)
+    public Rfq(MaterialRequest request, Supplier supplier, int round, DateTimeOffset now, bool isRenewal = false) : base(request.ContractorId)
     {
         if (supplier.ContractorId != ContractorId)
             throw new DomainException("Supplier belongs to a different contractor.");
@@ -58,6 +62,7 @@ public sealed class Rfq : TenantEntity, IPartOfRequest
         SupplierId = supplier.Id;
         Round = round;
         SentAt = now;
+        IsRenewal = isRenewal;
     }
 }
 
@@ -68,18 +73,63 @@ public sealed class SupplierMessage : TenantEntity, IPartOfRequest
 
     public Guid RequestId { get; private set; }
     public Guid RfqId { get; private set; }
+    /// <summary>Copied by a model if there is a file, and empty if it could not be read. The file is what the supplier really sent.</summary>
     public string Text { get; private set; } = null!;
+    public bool HasFile { get; private set; }
     public DateTimeOffset ReceivedAt { get; private set; }
 
     private SupplierMessage() { }
 
-    public SupplierMessage(Rfq rfq, string text, DateTimeOffset now) : base(rfq.ContractorId)
+    public SupplierMessage(Rfq rfq, string text, DateTimeOffset now, bool hasFile = false) : base(rfq.ContractorId)
     {
-        Text = Required(text, "Message");
+        HasFile = hasFile;
+        Text = hasFile && string.IsNullOrWhiteSpace(text) ? "" : Required(text, "Message");
         if (Text.Length > MaxLength) throw new DomainException($"The message must have at most {MaxLength} characters.");
         RequestId = rfq.RequestId;
         RfqId = rfq.Id;
         ReceivedAt = now;
+    }
+}
+
+/// <summary>The photo or PDF a supplier sent. The type comes from the first bytes, never from the name or the browser.</summary>
+public sealed class MessageFile : TenantEntity
+{
+    public const int MaxBytes = 5 * 1024 * 1024;
+
+    public Guid MessageId { get; private set; }
+    public string Name { get; private set; } = null!;
+    public string ContentType { get; private set; } = null!;
+    public byte[] Content { get; private set; } = null!;
+
+    private MessageFile() { }
+
+    public MessageFile(SupplierMessage message, string? name, byte[] content) : base(message.ContractorId)
+    {
+        if (!message.HasFile) throw new DomainException("The message was saved without a file.");
+        ContentType = TypeOf(content);
+        MessageId = message.Id;
+        Content = content;
+        Name = Clean(name);
+    }
+
+    /// <summary>Only formats that cannot run code in a browser when shown as an image, and PDF, which is only ever downloaded.</summary>
+    public static string TypeOf(ReadOnlySpan<byte> content)
+    {
+        if (content.Length > MaxBytes) throw new DomainException("The file must be at most 5 MB.");
+        if (content.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF])) return "image/jpeg";
+        if (content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return "image/png";
+        if (content.Length > 12 && content.StartsWith("RIFF"u8) && content[8..].StartsWith("WEBP"u8)) return "image/webp";
+        if (content.StartsWith("%PDF-"u8)) return "application/pdf";
+        throw new DomainException("The file must be a JPEG, PNG or WebP image, or a PDF.");
+    }
+
+    private static string Clean(string? name)
+    {
+        var last = (name ?? "").Split('/', '\\')[^1];
+        // Hidden characters can make "quote\u202Efdp.exe" look like a PDF.
+        var visible = string.Concat(last.EnumerateRunes().Where(r => System.Text.Rune.GetUnicodeCategory(r) is not
+            (System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format)).Take(100)).Trim();
+        return visible.Length == 0 ? "file" : visible;
     }
 }
 
@@ -124,6 +174,7 @@ public sealed class Quote : TenantEntity, IPartOfRequest
     {
         if (message is not null && message.RfqId != rfq.Id) throw new DomainException("The message answers a different RFQ.");
         if (recordedBy != ActorType.User && message is null) throw new DomainException("An automatic quote needs the message it came from.");
+        if (recordedBy != ActorType.User && message!.HasFile) throw new DomainException("A person has to check a quote that came from a file.");
         MessageId = message?.Id;
         RecordedBy = Defined(recordedBy, "Recorded by");
         Storable(terms.UnitPrice, "Unit price");
@@ -173,6 +224,25 @@ public sealed class Quote : TenantEntity, IPartOfRequest
             try { CostFor(request, vatRate); }
             catch (DomainException) { problems.Add(QuoteProblem.UnusableTotal); }
         return problems;
+    }
+
+    /// <summary>
+    /// Price of one unit before VAT and delivery, so quotes can be compared across purchases. Null if something is missing.
+    /// </summary>
+    public decimal? PriceBeforeVat(Unit unit, decimal vatRate)
+    {
+        if (Terms is not { UnitPrice: { } price, Currency: "EGP", PriceUnit: { } priceUnit, PriceIncludesVat: { } included }) return null;
+        if (!Units.CanConvert(unit, priceUnit)) return null;
+        var perUnit = Math.Round(Units.Convert(1, unit, priceUnit) * price / (included ? 1 + vatRate : 1), 2, MidpointRounding.AwayFromZero);
+        return perUnit > 0 ? perUnit : null;
+    }
+
+    /// <summary>True in the last quarter of its life, and never earlier than a day before the end.</summary>
+    public bool ExpiresSoon(DateTimeOffset now)
+    {
+        if (Terms.ValidUntil is not { } end || end <= now) return false;
+        var quarter = (end - ReceivedAt) / 4;
+        return end - now <= (quarter < TimeSpan.FromDays(1) ? quarter : TimeSpan.FromDays(1));
     }
 
     /// <summary>Cost of the requested quantity. Call only when FindProblems is empty.</summary>

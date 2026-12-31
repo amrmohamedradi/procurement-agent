@@ -13,7 +13,7 @@ public sealed record SupplierProgress(string Supplier, Guid RfqId, int Round, Su
 /// What may happen next to a purchase without a person. The agent works from this, and PurchasingService checks it
 /// again under the lock, so a wrong idea from the model changes nothing.
 /// </summary>
-public sealed record PurchaseProgress(IReadOnlyList<SupplierProgress> Suppliers, int NextRound, bool CanSend, bool DraftPending, Guid? DraftableQuoteId, string? WhyNoDraft)
+public sealed record PurchaseProgress(IReadOnlyList<SupplierProgress> Suppliers, int NextRound, bool CanSend, bool DraftPending, Guid? DraftableQuoteId, string? WhyNoDraft, bool PriceIsFar)
 {
     public IEnumerable<SupplierProgress> Waiting => Suppliers.Where(s => s.State == ReplyState.Waiting);
     public bool HasWork => !DraftPending && (CanSend || DraftableQuoteId is not null || Waiting.Any());
@@ -61,17 +61,20 @@ public sealed partial class PurchaseStore
         var suppliers = rfqs.GroupBy(r => r.Rfq.SupplierId).Select(g => g.MaxBy(r => r.Rfq.Round)!).OrderBy(r => r.Name).Select(r =>
         {
             var message = messages.Where(m => m.RfqId == r.Rfq.Id).OrderBy(m => m.ReceivedAt).ThenBy(m => m.Id).LastOrDefault();
-            var state = Open(r.Rfq.Id, messages, quotes) is not null ? unclear.ContainsKey(message!.Id) ? ReplyState.NeedsPerson : ReplyState.Waiting
+            // Code cannot check a copied picture, so the agent never reads one.
+            var state = Open(r.Rfq.Id, messages, quotes) is not null ? message!.HasFile || unclear.ContainsKey(message.Id) ? ReplyState.NeedsPerson : ReplyState.Waiting
                 : quotes.All(q => q.RfqId != r.Rfq.Id) ? ReplyState.NoReply : ReplyState.Quoted;
-            return new SupplierProgress(r.Name, r.Rfq.Id, r.Rfq.Round, message, state, state == ReplyState.NeedsPerson ? unclear[message!.Id] : []);
+            return new SupplierProgress(r.Name, r.Rfq.Id, r.Rfq.Round, message, state, state == ReplyState.NeedsPerson ? unclear.GetValueOrDefault(message!.Id) ?? [] : []);
         }).ToList();
 
         var ordered = await db.PurchaseOrders.AnyAsync(o => o.RequestId == id, cancellationToken);
         var pending = await FindPendingDraftAsync(id, cancellationToken) is not null;
         var last = await db.Decisions.Where(d => d.RequestId == id).OrderByDescending(d => d.DecidedAt).FirstOrDefaultAsync(cancellationToken);
-        var round = rfqs.Select(r => r.Rfq.Round).DefaultIfEmpty(0).Max();
+        // A renewal asks one supplier. Only a full round counts as having asked everyone.
+        var round = rfqs.Where(r => !r.Rfq.IsRenewal).Select(r => r.Rfq.Round).DefaultIfEmpty(0).Max();
+        var priceIsFar = false;
         // The agent asks once, and again only when the manager wants new quotes. It cannot flood suppliers.
-        var mayAsk = round == 0 || (last?.Kind == DecisionKind.AnotherRound && rfqs.All(r => r.Rfq.SentAt < last.DecidedAt));
+        var mayAsk = round == 0 || (last?.Kind == DecisionKind.AnotherRound && rfqs.All(r => r.Rfq.IsRenewal || r.Rfq.SentAt < last.DecidedAt));
         var canSend = !ordered && !pending && mayAsk
             && await db.SupplierMaterials.AnyAsync(m => m.MaterialId == request.MaterialId, cancellationToken);
 
@@ -86,16 +89,23 @@ public sealed partial class PurchaseStore
             var ranked = (await RankOffersAsync(request, now, cancellationToken)).Ranked;
             var newer = await NewerMessagesAsync(id, cancellationToken);
             if (ranked.Any(o => newer.ContainsKey(o.Offer.Quote.RfqId))) return (null, "A supplier wrote again about an older quote. A new quote from them, or a person, has to settle it.");
-            var newest = rfqs.Where(r => r.Rfq.Round == round).Select(r => r.Rfq.Id).ToHashSet();
+            var newest = rfqs.Where(r => r.Rfq.Round >= round).Select(r => r.Rfq.Id).ToHashSet();
             var comparable = ranked.Count(o => o.Score is not null && newest.Contains(o.Offer.Quote.RfqId));
             if (comparable < 2 && suppliers.Any(s => s.State == ReplyState.NoReply)) return (null, "Fewer than two quotes can be compared, and not every supplier has answered.");
             if (ranked.Count == 0 || ranked[0].Score is null) return (null, "No quote can be compared.");
             var best = ranked[0].Offer.Quote.Id;
             if (await db.PurchaseDrafts.AnyAsync(d => d.QuoteId == best, cancellationToken)) return (null, "The manager has already seen the best quote.");
+            var unit = await db.Materials.Where(m => m.Id == request.MaterialId).Select(m => m.DefaultUnit).SingleAsync(cancellationToken);
+            var vatRate = await db.Contractors.Select(c => c.VatRate).SingleAsync(cancellationToken);
+            if (ranked[0].Offer.Quote.PriceBeforeVat(unit, vatRate) is { } price && await MarketAsync(request, now, cancellationToken) is { } market && market.IsFar(price))
+            {
+                priceIsFar = true;
+                return (null, "The best price is far from recent prices. A person has to check it.");
+            }
             return (best, null);
         }
         var (quoteId, why) = await Draftable();
-        return new PurchaseProgress(suppliers, round + 1, canSend, pending, quoteId, why);
+        return new PurchaseProgress(suppliers, 1 + rfqs.Select(r => r.Rfq.Round).DefaultIfEmpty(0).Max(), canSend, pending, quoteId, why, priceIsFar);
     }
 
     private static List<string> Fields(string json) =>

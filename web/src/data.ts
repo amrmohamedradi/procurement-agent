@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { ApiError, get, type Comparison, type Material, type PurchaseRequest, type Site, type Supplier, type User } from './api'
+import { ApiError, get, type Alert, type Comparison, type Material, type PriceHistory, type PurchaseRequest, type Site, type Supplier, type User } from './api'
 
 export const useMe = () => useQuery({
   queryKey: ['me'], staleTime: 60_000,
@@ -20,6 +20,9 @@ export const useComparison = (id: string) =>
 export const useSites = () => useQuery({ queryKey: ['sites'], queryFn: () => get<Site[]>('/sites') })
 export const useMaterials = () => useQuery({ queryKey: ['materials'], queryFn: () => get<Material[]>('/materials') })
 export const useSuppliers = () => useQuery({ queryKey: ['suppliers'], queryFn: () => get<Supplier[]>('/suppliers') })
+
+export const useAlerts = (enabled: boolean) => useQuery({ queryKey: ['alerts'], queryFn: () => get<Alert[]>('/alerts'), enabled, refetchInterval: 60_000 })
+export const usePrices = (materialId: string) => useQuery({ queryKey: ['prices', materialId], queryFn: () => get<PriceHistory>(`/materials/${materialId}/prices`) })
 
 /**
  * Stays busy until the page shows the new state, so nobody can act on a quote that was just replaced.

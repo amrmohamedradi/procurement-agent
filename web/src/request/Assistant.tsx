@@ -12,6 +12,8 @@ export function Assistant({ data }: { data: Comparison }) {
   const names = unclear.map((m) => data.rfqs.find((r) => r.id === m.rfqId)?.supplier ?? '')
   // The list is sorted by newest round, so the first row of each supplier is the one that counts.
   const newest = data.rfqs.filter((r, i) => data.rfqs.findIndex((x) => x.supplier === r.supplier) === i)
+  // The agent never drafts an unusual price by itself.
+  const odd = !agentHasWork && data.offers.some((o) => o.recommended && o.market?.far)
   return (
     <section aria-labelledby="assistant">
       <h2 id="assistant" className="mb-1 text-lg">{t('agent')}</h2>
@@ -22,6 +24,7 @@ export function Assistant({ data }: { data: Comparison }) {
         {unclear.length > 0 && <Notice tone="warn">{t('agentNeedsPerson', { list: list(names) })}</Notice>}
         {agentHasWork
           ? <Button busy={run.isPending} onClick={() => run.mutate(undefined)}>{t(run.isPending ? 'agentWorking' : 'agentRun')}</Button>
+          : odd ? <Notice tone="warn">{t('agentOddPrice')}</Notice>
           : unclear.length === 0 && <p role="status">{t(newest.some((r) => !r.hasQuote) ? 'agentWaiting' : 'agentYourTurn')}</p>}
       </div>
     </section>

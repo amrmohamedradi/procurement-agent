@@ -33,6 +33,7 @@ const en = {
   agentHelp: 'Asks suppliers, reads their messages, compares, and prepares a purchase for the manager. It cannot approve or buy.', agentRun: 'Let the assistant continue', agentWorking: 'The assistant is working, up to two minutes',
   agentUnfinished: 'The assistant stopped before it finished. What it did is saved. Try again in a minute.', agentNeedsPerson: 'Check these suppliers’ messages yourself, then the assistant can continue: {list}.',
   agentWaiting: 'Waiting for suppliers. When an answer arrives, paste it below.', agentYourTurn: 'The assistant has nothing more to do here. The next step is yours.',
+  agentOddPrice: 'The best price is far from the usual one, so the assistant stopped. Check it, then send it to the manager yourself.',
   leaveToAgent: 'Leave it to the assistant', messageWaiting: 'Message not read yet', messageUnclear: 'Check: {list}',
   newMessage: 'Newer message from the supplier',
   newerMessage: 'The supplier wrote again after this price, so it cannot be approved now. Reject it or ask for new quotes.', errUnread: 'A message from this supplier has not been read yet. Close this form and open it again to see it.',
@@ -58,6 +59,17 @@ const en = {
   errNetwork: 'Cannot reach the server. Check that it is running, then try again.', errDatabase: 'The database is not available. Try again in a moment.', errConflict: 'Something changed since you opened this page. It is now up to date, so check it and try again.',
   errNotFound: 'This was not found.', errForbidden: 'Your role cannot do this.', errInput: 'The server did not accept these values. Check them and try again.', errServer: 'Something went wrong on the server. Nothing was saved.',
   errNoSupplier: 'No supplier sells this material. Add one first.', errDuplicateCode: 'This material code is already in use.', errDuplicateEmail: 'This email is already in use.', errDateEarly: 'The delivery cannot be before the order or in the future.',
+  prices: 'Prices', pricesHelp: 'What suppliers quoted for one unit, before VAT and delivery, in the last six months.', allSuppliers: 'All suppliers', showSupplier: 'Highlight a supplier',
+  noPrices: 'No prices yet', noPricesHelp: 'Quotes in EGP with a clear unit and VAT appear here.', marketNow: 'Usual price now: {x} {unit}', marketFrom: 'The middle of {n} quotes in the last {d} days. The shaded area is 10% around it.',
+  marketFew: 'Fewer than three quotes in the last 30 days, so there is no usual price to compare with.', date: 'Date', seeRequest: 'Open the request', chartLabel: 'Prices over time. The same numbers are in the table below.',
+  marketCheck: 'Compared with the last {d} days', priceAbove: '{p} above the usual price.', priceBelow: '{p} below the usual price.', sameAsMarket: 'Exactly the usual price.', marketIs: 'The usual price is {x} {unit} before VAT, from {n} quotes in {d} days.',
+  alerts: 'Alerts', DeliveryOverdue: '{s} is late. Delivery was due {d}.', DraftExpired: 'The quote from {s} expired before the manager decided.', DraftExpiring: 'The quote from {s} is with the manager and ends in {left}.',
+  MessageNeedsPerson: 'The message from {s} needs your check.', MessageWaiting: 'The message from {s} has not been read yet.', PriceFar: 'The price from {s} is {p} above the usual.', PriceFarBelow: 'The price from {s} is {p} below the usual. Check it for a mistake.',
+  QuoteExpiring: 'The quote from {s} ends in {left}.', renewal: 'Asked to renew',
+  addFile: 'Add a photo or PDF', otherFile: 'Another file', writeInstead: 'Paste text instead', supplierFile: 'Supplier’s file', fileText: 'Text the AI copied from the file. It may contain mistakes.', fileAlt: 'The supplier’s quote',
+  openFile: 'Open full size', downloadFile: 'Download the file', fileUnread: 'The file is saved, but the AI could not read it. Open it and fill in the form yourself.', fileWaiting: 'Sent a file. Check it yourself.',
+  fileCompare: 'Compare every number with the file itself. The AI can misread a digit, and the assistant never saves these for you.', errFile: 'Choose a JPEG, PNG or WebP image, or a PDF, of at most 5 MB.',
+  'rfq.renewed': 'Asked {supplier} to renew the price before it expires', 'file.copied': 'Copied the text of a file from {supplier} with AI', 'file.copy_failed': 'Could not read a file from {supplier} with AI',
   pageNotFound: 'This page does not exist.',
 }
 export type Key = keyof typeof en
@@ -94,6 +106,7 @@ const ar: Record<Key, string> = {
   agentHelp: 'بيطلب الأسعار، ويقرا رسايل الموردين، ويقارن، ويجهّز الشراء للمدير. ما يقدرش يوافق ولا يشتري.', agentRun: 'خلّي المساعد يكمل', agentWorking: 'المساعد شغال، ممكن ياخد دقيقتين',
   agentUnfinished: 'المساعد وقف قبل ما يخلص. اللي عمله محفوظ. حاول تاني بعد دقيقة.', agentNeedsPerson: 'راجع رسايل الموردين دول بنفسك، وبعدها المساعد يقدر يكمل: {list}.',
   agentWaiting: 'مستنيين ردود الموردين. لما رد يوصل، الزقه تحت.', agentYourTurn: 'المساعد خلص اللي يقدر عليه هنا. الخطوة الجاية عليك.',
+  agentOddPrice: 'أفضل سعر بعيد عن السعر المعتاد، فالمساعد وقف. راجعه، ولو مظبوط ابعته للمدير بنفسك.',
   leaveToAgent: 'سيبها للمساعد', messageWaiting: 'رسالته لسه ما اتقرتش', messageUnclear: 'راجع: {list}',
   newMessage: 'رسالة أحدث من المورد',
   newerMessage: 'المورد كتب رسالة تانية بعد السعر ده، فمش هينفع توافق عليه دلوقتي. ارفضه أو اطلب عروض جديدة.', errUnread: 'في رسالة من المورد ده لسه ما اتقرتش. اقفل النموذج وافتحه تاني عشان تشوفها.',
@@ -119,6 +132,17 @@ const ar: Record<Key, string> = {
   errNetwork: 'مش قادرين نوصل للسيرفر. اتأكد إنه شغال وحاول تاني.', errDatabase: 'الداتابيز مش متاحة. حاول تاني بعد شوية.', errConflict: 'فيه حاجة اتغيرت من ساعة ما فتحت الصفحة. حدّثناها، فراجعها وحاول تاني.',
   errNotFound: 'مش موجود.', errForbidden: 'دورك ما يسمحش بده.', errInput: 'السيرفر ما قبلش القيم دي. راجعها وحاول تاني.', errServer: 'حصلت مشكلة في السيرفر، وما اتحفظش حاجة.',
   errNoSupplier: 'مفيش مورد بيبيع المادة دي. ضيف مورد الأول.', errDuplicateCode: 'الكود ده مستخدم قبل كده.', errDuplicateEmail: 'الإيميل ده مستخدم قبل كده.', errDateEarly: 'التسليم ما ينفعش يبقى قبل الشراء أو في المستقبل.',
+  prices: 'الأسعار', pricesHelp: 'أسعار الموردين للوحدة الواحدة، قبل الضريبة والنقل، في آخر ست شهور.', allSuppliers: 'كل الموردين', showSupplier: 'ركّز على مورد',
+  noPrices: 'مفيش أسعار لسه', noPricesHelp: 'العروض اللي بالجنيه ووحدتها وضريبتها واضحين بتظهر هنا.', marketNow: 'السعر المعتاد دلوقتي: {x} {unit}', marketFrom: 'السعر اللي في النص من {n} عروض في آخر {d} يوم. المنطقة المظللة 10% حواليه.',
+  marketFew: 'أقل من تلات عروض في آخر 30 يوم، فمفيش سعر معتاد نقارن بيه.', date: 'التاريخ', seeRequest: 'افتح الطلب', chartLabel: 'الأسعار مع الوقت. نفس الأرقام في الجدول تحت.',
+  marketCheck: 'مقارنة بآخر {d} يوم', priceAbove: 'أعلى من السعر المعتاد بـ {p}.', priceBelow: 'أقل من السعر المعتاد بـ {p}.', sameAsMarket: 'نفس السعر المعتاد.', marketIs: 'السعر المعتاد {x} {unit} قبل الضريبة، من {n} عروض في {d} يوم.',
+  alerts: 'تنبيهات', DeliveryOverdue: '{s} اتأخر في التسليم. ميعاده كان {d}.', DraftExpired: 'عرض {s} انتهى قبل ما المدير يقرر.', DraftExpiring: 'عرض {s} عند المدير وفاضل عليه {left}.',
+  MessageNeedsPerson: 'رسالة {s} محتاجة مراجعتك.', MessageWaiting: 'رسالة {s} لسه ما اتقرتش.', PriceFar: 'سعر {s} أعلى من المعتاد بـ {p}.', PriceFarBelow: 'سعر {s} أقل من المعتاد بـ {p}. راجعه، ممكن يكون غلطة.',
+  QuoteExpiring: 'عرض {s} فاضل عليه {left}.', renewal: 'طلب تجديد',
+  addFile: 'ضيف صورة أو PDF', otherFile: 'ملف تاني', writeInstead: 'الزق نص بدل الملف', supplierFile: 'ملف المورد', fileText: 'النص اللي الذكاء الاصطناعي نقله من الملف. ممكن يكون فيه غلط.', fileAlt: 'عرض المورد',
+  openFile: 'افتحه بالحجم الكامل', downloadFile: 'حمّل الملف', fileUnread: 'الملف اتحفظ، بس الذكاء الاصطناعي ما قدرش يقراه. افتحه واملا الخانات بنفسك.', fileWaiting: 'بعت ملف. راجعه بنفسك.',
+  fileCompare: 'قارن كل رقم بالملف نفسه. الذكاء الاصطناعي ممكن يقرا رقم غلط، والمساعد عمره ما بيحفظ عروض الملفات لوحده.', errFile: 'اختار صورة JPEG أو PNG أو WebP، أو ملف PDF، بحد أقصى 5 ميجا.',
+  'rfq.renewed': 'طلب من {supplier} يجدد السعر قبل ما ينتهي', 'file.copied': 'نقل نص ملف من {supplier} بالذكاء الاصطناعي', 'file.copy_failed': 'ما قدرش يقرا ملف من {supplier} بالذكاء الاصطناعي',
   pageNotFound: 'الصفحة دي مش موجودة.',
 }
 
@@ -143,7 +167,7 @@ function duration(language: Language, n: number, unit: keyof typeof durations) {
 const knownErrors: [string, Key][] = [
   ['No supplier sells', 'errNoSupplier'], ['material code is already', 'errDuplicateCode'], ['email is already', 'errDuplicateEmail'],
   ['A delivery cannot be', 'errDateEarly'], ['newer quote since', 'draftStale'], ['could not be read', 'errRead'],
-  ['has not been read yet', 'errUnread'], ['written again since', 'newerMessage'],
+  ['has not been read yet', 'errUnread'], ['written again since', 'newerMessage'], ['The file must be', 'errFile'],
 ]
 const errorKey = (error: unknown): Key => {
   if (!(error instanceof ApiError)) return 'errServer'
@@ -162,6 +186,7 @@ function create(language: Language) {
   const cents = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   const moment = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' })
+  const shortDay = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' })
   const t = (key: Key, values: Values = {}) => words[key].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''))
   const currency = language === 'ar' ? 'جنيه' : 'EGP'
   return {
@@ -171,10 +196,12 @@ function create(language: Language) {
     money: (value: number) => `${(Number.isInteger(value) ? whole : cents).format(value)} ${currency}`,
     /** The hidden mark keeps "+" in front of the number in right-to-left text. */
     more: (value: number) => `\u200e+${(Number.isInteger(value) ? whole : cents).format(value)} ${currency}`,
+    percent: (value: number) => `${number.format(Math.round(value * 1000) / 10)}%`,
     days: (n: number) => duration(language, n, 'day'),
     list: (items: string[]) => items.join(language === 'ar' ? '، ' : ', '),
     amount: (value: number, unit: Unit) => `${number.format(value)} ${words[unit]}`,
     day: (value: string) => day.format(new Date(`${value}T00:00:00Z`)),
+    shortDay: (value: number) => shortDay.format(value),
     moment: (value: string) => moment.format(new Date(value)),
     error: (error: unknown) => t(errorKey(error)),
     left: (until: string, now: number) => {

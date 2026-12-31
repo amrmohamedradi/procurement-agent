@@ -6,7 +6,7 @@ const never = { day: null, month: null, year: null, inDays: null, inHours: null,
 
 const send = (response, parts) => {
   response.setHeader('Content-Type', 'application/json')
-  response.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts } }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 } }))
+  response.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 } }))
 }
 
 /** Chooses tools the way the instructions ask. */
@@ -29,7 +29,10 @@ createServer((request, response) => {
   request.on('end', () => {
     const question = JSON.parse(body)
     if (question.tools) return send(response, nextTool(question.contents))
-    const message = question.contents[0].parts[0].text
+    const [part] = question.contents[0].parts
+    // "Sees" the same quote in every picture, and nothing in a PDF.
+    if (part.inlineData) return send(response, [{ text: part.inlineData.mimeType === 'application/pdf' ? 'NO TEXT' : 'الطن ب 970 جنيه شامل الضريبة، عندي 10 طن، التسليم خلال 3 ايام والعرض ساري 48 ساعة، الدفع كاش' }])
+    const message = part.text
     if (message.includes('BROKEN')) { response.statusCode = 400; return response.end('{}') }
     const price = /ب (\d+) جنيه/.exec(message)[1]
     const says = (words, value) => (message.includes(words) ? { ...value, quote: words } : null)

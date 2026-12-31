@@ -3,7 +3,7 @@ using Mowared.Application.Reading;
 using Mowared.Evaluation;
 
 // Usage: dotnet run --project tools/Mowared.Evaluation -- <model> [tune|all] [seconds between calls]
-// Asks the real model once per message, saves the replies and prints how many fields were right.
+// Asks the real model once per message and twice per file, saves the replies and prints how many fields were right.
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 var name = args.ElementAtOrDefault(0) ?? "gemini-3.5-flash-lite";
 var onlyTune = args.ElementAtOrDefault(1) == "tune";
@@ -16,7 +16,8 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
 var model = new SavedModel(folder, name, new GeminiModel(http, new GeminiOptions { ApiKey = key, Model = name }), pause);
 
 var examples = QuoteSet.Load(folder).Where(e => !onlyTune || e.Set == "tune").ToList();
-var outcomes = await QuoteSet.MeasureAsync(model, examples);
+var outcomes = (await QuoteSet.MeasureAsync(model, examples)).ToList();
+if (!onlyTune) outcomes.AddRange(await QuoteSet.MeasureFilesAsync(model, folder, examples));
 if (model.Failures > 0) Console.WriteLine($"{model.Failures} calls got no answer from Gemini and count as wrong. Run again to fill them in.");
 if (!onlyTune) model.RemoveUnused();
 

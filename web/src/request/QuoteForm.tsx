@@ -1,10 +1,11 @@
-import { useState, type SubmitEvent } from 'react'
-import { post, type Message, type PurchaseRequest, type QuoteField, type QuoteTerms, type Reading, type Rfq, type Unit } from '../api'
+import { Paperclip } from 'lucide-react'
+import { useRef, useState, type SubmitEvent } from 'react'
+import { post, upload, type Message, type PurchaseRequest, type QuoteField, type QuoteTerms, type Reading, type Rfq, type SourceFile, type Unit, type Upload } from '../api'
 import { useAction } from '../data'
 import { useI18n, type Key } from '../i18n'
 import { unitsLike } from '../pages/NewRequestPage'
 import { Button, Input, Notice, Select, Textarea } from '../ui'
-import { focusOnMount } from './shared'
+import { focusOnMount, SourceMessage } from './shared'
 
 /** "Valid until 5 January" means until the end of that day in Cairo, summer time included. */
 export function endOfCairoDay(date: string) {
@@ -38,34 +39,56 @@ export const labels: Record<QuoteField, Key> = {
   deliveryCost: 'deliveryCost', deliveryDate: 'deliveryDate', validUntil: 'validUntil', paymentTerms: 'paymentTerms',
 }
 
+const maxBytes = 5 * 1024 * 1024
+
 export function QuoteForm({ rfq, request, received, onDone }: { rfq: Rfq; request: PurchaseRequest; received: Message | undefined; onDone: () => void }) {
   const { t, error, list } = useI18n()
   // The page refreshes every minute. This form stays about the message that was open when it started.
   const [source] = useState(received)
-  const [message, setMessage] = useState(source?.text ?? '')
-  const [result, setResult] = useState<{ reading: Reading; count: number }>()
-  const ask = useAction((text: string) => post<Reading>(`/rfqs/${rfq.id}/reading`, { message: text }),
-    (reading) => setResult((last) => ({ reading, count: (last?.count ?? 0) + 1 })))
+  const [message, setMessage] = useState(source?.file ? '' : source?.text ?? '')
+  /** Set when the supplier sent a file. Its text is the AI's copy, so it cannot be edited or left to the assistant. */
+  const [sent, setSent] = useState<{ file: SourceFile; text: string } | null>(source?.file ? { file: source.file, text: source.text } : null)
+  const [result, setResult] = useState<{ reading: Reading | undefined; count: number }>()
+  const [tooLarge, setTooLarge] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const show = (reading: Reading | undefined) => setResult((last) => ({ reading, count: (last?.count ?? 0) + 1 }))
+  const ask = useAction((text: string) => post<Reading>(`/rfqs/${rfq.id}/reading`, { message: text }), (reading) => { setSent(null); show(reading) })
+  const again = useAction((messageId: string) => post<Reading>(`/messages/${messageId}/reading`), show)
+  const send = useAction((file: File) => upload<Upload>(`/rfqs/${rfq.id}/files`, file), (done) => { setSent(done); show(done.reading ?? undefined) })
   const leave = useAction((text: string) => post(`/rfqs/${rfq.id}/messages`, { message: text }), onDone)
+  const busy = ask.isPending || again.isPending || send.isPending || leave.isPending
+  const problem = ask.error ?? again.error ?? send.error ?? leave.error
   const reading = result?.reading
+  /** Only the last action may speak. */
+  const start = (action: () => void) => { for (const m of [ask, again, send, leave]) m.reset(); setTooLarge(false); action() }
+  const pick = (file: File | undefined) => {
+    if (!file) return
+    start(() => { if (file.size > maxBytes) setTooLarge(true); else send.mutate(file) })
+  }
   return (
     <div ref={focusOnMount} tabIndex={-1} role="group" aria-label={`${t('recordQuote')} ${rfq.supplier}`} className="grid gap-6 bg-sunk p-4 outline-none sm:p-5">
-      <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); ask.mutate(message) }}>
-        <Textarea label={t('message')} help={t('messageHelp')} name="message" optional required dir="auto" rows={4} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} />
+      <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); start(() => ask.mutate(message)) }}>
+        {sent ? <SourceMessage text={sent.text} file={sent.file} />
+          : <Textarea label={t('message')} help={t('messageHelp')} name="message" optional required dir="auto" rows={4} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} />}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button type="submit" busy={ask.isPending} disabled={!message.trim() || leave.isPending}>{t('readMessage')}</Button>
-          {source?.state !== 'NeedsPerson' && <Button busy={leave.isPending} disabled={!message.trim() || ask.isPending} onClick={() => leave.mutate(message)}>{t('leaveToAgent')}</Button>}
+          {!sent && <Button type="submit" busy={ask.isPending} disabled={!message.trim() || busy}>{t('readMessage')}</Button>}
+          {sent && sent.text && !reading && <Button busy={again.isPending} disabled={busy} onClick={() => start(() => again.mutate(sent.file.messageId))}>{t('readMessage')}</Button>}
+          {!sent && source?.state !== 'NeedsPerson' && <Button busy={leave.isPending} disabled={!message.trim() || busy} onClick={() => start(() => leave.mutate(message))}>{t('leaveToAgent')}</Button>}
+          <Button busy={send.isPending} disabled={busy} onClick={() => picker.current?.click()}><Paperclip aria-hidden className="size-4" />{t(sent ? 'otherFile' : 'addFile')}</Button>
+          <input ref={picker} type="file" hidden aria-label={t('addFile')} accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
+          {sent && <Button kind="quiet" disabled={busy} onClick={() => start(() => { setSent(null); show(undefined) })}>{t('writeInstead')}</Button>}
           <p className="min-w-0 flex-1 basis-64 text-sm text-soft">{t('messagePrivacy')}</p>
         </div>
-        {(ask.error ?? leave.error) && <Notice>{error(ask.error ?? leave.error)}</Notice>}
-        <div role="status">
-          {reading && !ask.isPending && !ask.error && (reading.check.length > 0
+        {tooLarge ? <Notice>{t('errFile')}</Notice> : problem && <Notice>{error(problem)}</Notice>}
+        <div role="status" className="grid gap-2">
+          {!busy && !problem && reading && (reading.check.length > 0
             ? <Notice tone="warn">{t('readDone')} {t('readCheck', { list: list(reading.check.map((f) => t(labels[f]))) })}</Notice>
             : <p className="font-medium">{t(Object.values(reading.terms).some((v) => v !== null) ? 'readDone' : 'readNothing')}</p>)}
+          {!busy && !problem && sent && reading && <Notice tone="warn">{t('fileCompare')}</Notice>}
         </div>
       </form>
       {/* A new reading starts a new form, so its values replace the old ones. */}
-      <Terms key={result?.count ?? 0} rfq={rfq} request={request} reading={reading} messageId={reading?.messageId ?? source?.id} onDone={onDone} busy={ask.isPending || leave.isPending} />
+      <Terms key={result?.count ?? 0} rfq={rfq} request={request} reading={reading} messageId={sent?.file.messageId ?? reading?.messageId ?? source?.id} onDone={onDone} busy={busy} />
     </div>
   )
 }

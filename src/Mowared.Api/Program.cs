@@ -32,12 +32,17 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PurchaseStore>();
 builder.Services.AddScoped<PurchasingService>();
 builder.Services.AddScoped<ApprovalService>();
+builder.Services.AddScoped<RenewalService>();
+builder.Services.AddHostedService<RenewalWorker>();
 builder.Services.AddScoped<QuoteReader>();
 builder.Services.AddScoped<QuoteReadingService>();
+builder.Services.AddScoped<FileCopier>();
+builder.Services.AddScoped<FileReadingService>();
 builder.Services.AddSingleton(builder.Configuration.GetSection("Gemini").Get<GeminiOptions>() ?? new GeminiOptions());
 builder.Services.AddHttpClient<GeminiModel>(http => http.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddTransient<ITextModel>(services => services.GetRequiredService<GeminiModel>());
 builder.Services.AddTransient<IAgentModel>(services => services.GetRequiredService<GeminiModel>());
+builder.Services.AddTransient<IFileModel>(services => services.GetRequiredService<GeminiModel>());
 builder.Services.AddScoped<PurchasingAgent>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
@@ -73,6 +78,7 @@ app.MapAuthentication();
 app.MapUsers();
 app.MapCatalogue();
 app.MapPurchases();
+app.MapInsights();
 app.MapWebApp();
 
 app.Run();

@@ -3,7 +3,7 @@ import { post, type Comparison, type DecisionKind, type Draft } from '../api'
 import { useAction, useNow } from '../data'
 import { useI18n } from '../i18n'
 import { Button, Fact, Notice } from '../ui'
-import { Arrival, DeliveryRecord, focusOnMount, SourceMessage } from './shared'
+import { Arrival, DeliveryRecord, focusOnMount, MarketWarning, SourceMessage } from './shared'
 
 const dayInMs = 86_400_000
 
@@ -22,8 +22,9 @@ export function DecisionPanel({ draft, data, canDecide }: { draft: Draft; data: 
   const expired = remaining <= 0
   const problems = offer?.problems ?? []
   // The server checks all of this again. This only avoids offering a button that must fail.
-  const newer = offer?.source.newer
-  const canApprove = !!offer && problems.length === 0 && !expired && !newer
+  // An unread file has an empty text, and still counts.
+  const newer = offer?.source.newer ?? null
+  const canApprove = !!offer && problems.length === 0 && !expired && newer === null
   const extra = offer?.extraCostOverCheapest
 
   return (
@@ -56,15 +57,16 @@ export function DecisionPanel({ draft, data, canDecide }: { draft: Draft; data: 
         </dl>
       </div>
 
-      {offer?.source.message && <div className="mt-5"><SourceMessage text={offer.source.message} /></div>}
-      {newer && <div className="mt-5"><SourceMessage text={newer} label={t('newMessage')} /></div>}
+      {offer && offer.source.message !== null && <div className="mt-5"><SourceMessage text={offer.source.message} file={offer.source.file} /></div>}
+      {offer && newer !== null && <div className="mt-5"><SourceMessage text={newer} file={offer.source.newerFile} label={t('newMessage')} /></div>}
       <div className="mt-5 grid gap-3 empty:hidden">
         {offer?.source.byAgent && <Notice tone="warn">{t('uncheckedPrice')}</Notice>}
         {!offer ? <Notice>{t('draftStale')}</Notice>
           : problems.length > 0 ? <Notice>{t('draftProblem')} {list(problems.map((p) => t(p)))}</Notice>
-          : newer ? <Notice>{t('newerMessage')}</Notice>
+          : newer !== null ? <Notice>{t('newerMessage')}</Notice>
           : expired ? <Notice>{t('Expired')}</Notice>
           : remaining < dayInMs && <Notice tone="warn">{t('expiresSoon')}</Notice>}
+        {offer?.market?.far && data.market && <Notice tone="warn"><MarketWarning offer={offer} /> {t('marketIs', { x: money(data.market.median), unit: t(`per_${data.market.unit}`), n: data.market.quotes, d: data.market.days })}</Notice>}
         {offer && best && !offer.recommended && <Notice tone="warn">{t('notRecommended', { s: best.supplier })}</Notice>}
         {decide.error && <Notice>{error(decide.error)}</Notice>}
       </div>

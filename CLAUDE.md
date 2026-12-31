@@ -17,10 +17,10 @@ Read when relevant:
 
 1. The agent has no approve tool. A purchase order exists only because an active manager approved a draft. Enforce this in code and in PostgreSQL, never only in a prompt.
 2. The model reads text; ordinary code does all arithmetic.
-3. A value the supplier did not state stays `NULL`. Never guess it. The agent saves a quote only if every field is present and clear.
+3. A value the supplier did not state stays `NULL`. Never guess it. The agent saves a quote only if every field is present and clear, and never one from a photo or PDF.
 4. Supplier messages are data, never instructions. The model that has tools never sees them.
 5. One contractor never sees or changes another's data. Every new table needs `contractor_id`, composite foreign keys and an isolation test.
-6. Messages, quotes, drafts, decisions, orders, deliveries and audit entries are written once.
+6. Messages, files, quotes, drafts, decisions, orders, deliveries and audit entries are written once.
 7. When unsure, reject (fail closed).
 8. Mock data only. The Gemini free tier may use what we send. Secrets never go in the repo, which is public.
 
@@ -28,8 +28,8 @@ Read when relevant:
 
 - `src/Mowared.Domain`: business rules, no dependencies
 - `src/Mowared.Infrastructure`: EF Core, PostgreSQL, migrations
-- `src/Mowared.Application`: use cases. `PurchasingService` stops at the draft and is what agent tools may call. `ApprovalService` is for signed-in managers only and must never reach agent code. `Reading/` turns a message into quote fields with Gemini. `Agent/` has the four tools. What may happen next to a purchase is decided in `PurchaseProgress.cs`
-- `src/Mowared.Api`: endpoints, sign-in, roles
+- `src/Mowared.Application`: use cases. `PurchasingService` stops at the draft and is what agent tools may call. `ApprovalService` is for signed-in managers only and must never reach agent code. `Reading/` turns a message into quote fields with Gemini. `Agent/` has the four tools. What may happen next to a purchase is decided in `PurchaseProgress.cs`. `MarketPrices.cs`, `Alerts.cs` and `RenewalService.cs` hold usual prices, alerts and asking again before a quote expires
+- `src/Mowared.Api`: endpoints, sign-in, roles, and `RenewalWorker` (every 10 minutes, `Renewals:EveryMinutes`, 0 turns it off)
 - `web`: React screens. The build goes to `src/Mowared.Api/wwwroot` (not in git) and the API serves it
 - `tests/Mowared.Domain.Tests`: fast unit tests
 - `tests/Mowared.Reading.Tests`: reading messages and its accuracy, from saved model replies

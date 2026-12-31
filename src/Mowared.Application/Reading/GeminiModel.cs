@@ -17,7 +17,7 @@ public sealed class GeminiOptions
     public decimal OutputPrice { get; set; }
 }
 
-public sealed class GeminiModel(HttpClient http, GeminiOptions options) : ITextModel, IAgentModel
+public sealed class GeminiModel(HttpClient http, GeminiOptions options) : ITextModel, IAgentModel, IFileModel
 {
     private const int Attempts = 2;
 
@@ -37,9 +37,28 @@ public sealed class GeminiModel(HttpClient http, GeminiOptions options) : ITextM
                 ["responseMimeType"] = "application/json", ["responseJsonSchema"] = schema.DeepClone(), ["temperature"] = 0, ["maxOutputTokens"] = 2000,
             },
         }, cancellationToken);
+        return Reply(reply);
+    }
+
+    public async Task<ModelReply> LookAsync(string instructions, byte[] content, string contentType, CancellationToken cancellationToken) =>
+        Reply(await SendAsync(new JsonObject
+        {
+            ["systemInstruction"] = Text(instructions),
+            ["contents"] = new JsonArray(new JsonObject
+            {
+                ["role"] = "user",
+                ["parts"] = new JsonArray(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = contentType, ["data"] = Convert.ToBase64String(content) } }),
+            }),
+            ["generationConfig"] = new JsonObject { ["temperature"] = 0, ["maxOutputTokens"] = 4000 },
+        }, cancellationToken));
+
+    private static ModelReply Reply(JsonElement reply)
+    {
         // A blocked or empty answer has no parts.
         var text = string.Concat(Parts(reply).Select(p => p.TryGetProperty("text", out var t) ? t.GetString() : ""));
-        return new ModelReply(text, Input(reply), Output(reply));
+        var complete = reply.TryGetProperty("candidates", out var candidates) && candidates.GetArrayLength() > 0
+            && candidates[0].TryGetProperty("finishReason", out var reason) && reason.GetString() == "STOP";
+        return new ModelReply(text, Input(reply), Output(reply), complete);
     }
 
     public async Task<AgentTurn> NextAsync(string instructions, string task, IReadOnlyList<AgentStep> history, IReadOnlyList<AgentTool> tools, CancellationToken cancellationToken)

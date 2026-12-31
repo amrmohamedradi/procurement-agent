@@ -118,7 +118,7 @@ test('a pasted message fills the form, and a person completes and saves it', asy
 
 test('the assistant works from request to draft, and the manager compares with the message', async ({ browser }) => {
   const officer = await signIn(browser, 'officer@nile.test')
-  const path = await createRequest(officer)
+  const path = await createRequest(officer, 'Portland cement 42.5') // has no price history, so 900 is not unusual
   const run = officer.getByRole('button', { name: 'Let the assistant continue' })
   await run.click()
   await expect(officer.getByText('Waiting for suppliers.')).toBeVisible()
@@ -152,6 +152,86 @@ test('the assistant works from request to draft, and the manager compares with t
   await expect(manager.getByRole('region', { name: 'Your decision' }).getByText(/الطن ب 90\d جنيه شامل الضريبة/)).toBeVisible()
   await expect(manager.getByText('no person has checked it')).toBeVisible()
   await expect(manager.getByRole('button', { name: /^Approve/ })).toBeVisible()
+})
+
+/** A new material with three earlier prices of 40,000. The database is kept between runs, so shared materials have no fixed usual price. */
+async function materialWithHistory(officer: Page) {
+  const send = async (path: string, data: object) => {
+    const response = await officer.request.post(`/api${path}`, { data })
+    expect(response.ok(), await response.text()).toBe(true)
+    return response.json()
+  }
+  const name = `Test steel ${Date.now()}`
+  const material = await send('/materials', { code: name, nameAr: name, nameEn: name, defaultUnit: 'Tonne' })
+  await send('/suppliers', { name: `${name} supplier`, contact: 'x@supplier.test', materialIds: [material.id] })
+  const [site] = await (await officer.request.get('/api/sites')).json()
+  for (let i = 0; i < 3; i++) {
+    const request = await send('/requests', { siteId: site.id, materialId: material.id, quantity: 10, unit: 'Tonne', neededBy: inDays(20) })
+    await send(`/requests/${request.id}/rfqs`, { round: 1 })
+    const { rfqs } = await (await officer.request.get(`/api/requests/${request.id}/comparison`)).json()
+    await send(`/rfqs/${rfqs[0].id}/quotes`, { unitPrice: 40000, currency: 'EGP', priceUnit: 'Tonne', priceIncludesVat: false })
+  }
+  return name
+}
+
+const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+
+test('a photo fills the form, a person checks it, and the manager sees the photo', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@nile.test')
+  const path = await createRequest(officer, await materialWithHistory(officer))
+  await officer.getByRole('button', { name: 'Ask suppliers for prices' }).click()
+  await officer.getByRole('button', { name: /^Record quote/ }).first().click()
+  const file = officer.locator('input[type=file]')
+  await file.setInputFiles({ name: 'page.html', mimeType: 'text/html', buffer: Buffer.from('<script>document.title=1</script>') })
+  await expect(officer.getByRole('alert')).toContainText('Choose a JPEG')
+  await file.setInputFiles({ name: 'quote.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 empty') })
+  await expect(officer.getByText('the AI could not read it')).toBeVisible()
+  await expect(officer.getByRole('link', { name: 'Download the file' })).toBeVisible()
+
+  await file.setInputFiles({ name: 'عرض سعر.png', mimeType: 'image/png', buffer: onePixel })
+  const form = officer.getByRole('form', { name: 'Save quote' })
+  await expect(form.locator('[name=unitPrice]')).toHaveValue('970')
+  await expect(officer.getByText('Compare every number with the file itself.')).toBeVisible()
+  await expect(officer.getByRole('button', { name: 'Leave it to the assistant' })).toHaveCount(0)
+  // Closing the form loses nothing: the file waits for a person, and alerts say so.
+  await form.getByRole('button', { name: 'Cancel' }).click()
+  await expect(officer.getByText('Sent a file. Check it yourself.')).toBeVisible()
+  await officer.goto('/')
+  await expect(officer.getByRole('link').filter({ hasText: 'needs your check' }).first()).toBeVisible()
+  await officer.goto(path)
+  await officer.getByRole('button', { name: /^Record quote/ }).first().click()
+  await officer.getByRole('button', { name: 'Read the message' }).click()
+  await expect(form.locator('[name=unitPrice]')).toHaveValue('970')
+  await form.locator('[name=deliveryCost]').fill('0')
+  await form.getByRole('button', { name: 'Save quote' }).click()
+  await officer.getByRole('button', { name: 'Send to the manager' }).first().click()
+
+  const manager = await signIn(browser, 'manager@nile.test')
+  await manager.goto(path)
+  const picture = manager.getByRole('region', { name: 'Your decision' }).getByRole('img', { name: 'The supplier’s quote' })
+  await expect(picture).toBeVisible()
+  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1)
+  await expect(manager.getByText('97.9% below the usual price').first()).toBeVisible() // 970 / 1.14 against 40,000
+})
+
+test('price history shows a chart and the same numbers in a table, to buyers only', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@delta.test')
+  await officer.getByRole('link', { name: 'Prices' }).click()
+  await expect(officer.getByRole('heading', { name: /Usual price now/ })).toBeVisible()
+  const chart = officer.getByRole('img', { name: /Prices over time/ })
+  await expect(chart.locator('circle').first()).toBeVisible()
+  const all = await chart.locator('circle').count()
+  await officer.getByLabel('Highlight a supplier').selectOption({ index: 1 })
+  await expect(chart.locator('polyline')).toHaveCount(1)
+  await expect(chart.locator('circle')).toHaveCount(all)
+  await officer.getByLabel('Material').selectOption('Red bricks')
+  await expect(officer.getByText('No prices yet')).toBeVisible()
+
+  const engineer = await signIn(browser, 'engineer@delta.test')
+  await expect(engineer.getByRole('link', { name: 'Prices' })).toHaveCount(0)
+  await expect(engineer.getByRole('heading', { name: 'Alerts' })).toHaveCount(0)
+  await engineer.goto('/prices')
+  await expect(engineer.getByText('This page does not exist.')).toBeVisible()
 })
 
 test('supplier text is shown as text and never runs', async ({ browser }) => {

@@ -5,7 +5,7 @@ import { get, type AuditExport, type PurchaseRequest } from '../api'
 import { useI18n, type Key } from '../i18n'
 import { Button, Loaded } from '../ui'
 
-const known = ['request.created', 'rfq.sent', 'message.received', 'agent.started', 'agent.finished', 'quote.needs_person', 'quote.read', 'quote.read_failed', 'quote.recorded', 'draft.created', 'draft.decided', 'delivery.recorded']
+const known = ['request.created', 'rfq.sent', 'rfq.renewed', 'file.copied', 'file.copy_failed', 'message.received', 'agent.started', 'agent.finished', 'quote.needs_person', 'quote.read', 'quote.read_failed', 'quote.recorded', 'draft.created', 'draft.decided', 'delivery.recorded']
 
 export function History({ request }: { request: PurchaseRequest }) {
   const { t } = useI18n()

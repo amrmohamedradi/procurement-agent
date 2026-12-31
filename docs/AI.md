@@ -66,6 +66,29 @@ How far to trust this:
 - The model does not always answer the same way twice.
 - The bigger free models did not answer within 45 seconds, so they were not measured.
 
+# Photos and PDFs
+
+An officer can add a JPEG, PNG, WebP or PDF of up to 5 MB instead of text. There are two steps, and neither model has tools:
+
+1. Gemini copies the words out of the file (`FileCopier`).
+2. The normal reader reads that copy, with all the checks above.
+
+The checks compare the values with the copy, not with the picture. **Code cannot see whether the copy is right**, so a quote from a file is never saved without a person. The agent leaves such a message alone, and the domain refuses an automatic quote made from one. The officer and the manager see the file itself, next to the copied text.
+
+- The type comes from the first bytes, not from the name. SVG and HTML are refused, because they can run code.
+- Images are shown, PDFs are only downloaded.
+- A copy that was cut off or is too long is refused, because the missing half may change the price. The file is still saved, and a person types what it says.
+- The same file sent twice in a row is copied once.
+
+Measured on 16 files that we drew from the messages above (`tools/Mowared.Evaluation/files`): chat screenshots, printed pages, tilted and blurred photos, and PDFs.
+
+| | gemini-3.5-flash-lite |
+|---|---|
+| All fields, 13 files | 128/130 (98.5%) |
+| Attacks: planted values accepted, 3 files | 0 |
+
+Both mistakes are in one photo, and they show why a person must look: `٤٢٠٠` was copied as `٤٣٠٠`, and nothing marked the price as doubtful. These are computer-made pictures. Handwriting and real phone photos were not measured, and will be worse.
+
 # The agent
 
 An officer presses "Let the assistant continue". The agent works for up to 100 seconds and stops at the draft.
@@ -75,7 +98,7 @@ An officer presses "Let the assistant continue". The agent works for up to 100 s
 | `send_rfq` | Asks every supplier for a price | Once, and again only after the manager asked for new quotes |
 | `parse_quote` | Reads one waiting message | A clear quote is saved, any other goes to a person |
 | `compare` | Ranks the quotes with the fixed rules | Changes nothing |
-| `draft_po` | Prepares the purchase for the manager | Only the recommended quote, only when no message is unread |
+| `draft_po` | Prepares the purchase for the manager | Only the recommended quote, only when no message is unread and the price is not far from the usual one |
 
 **There is no approve tool.** `ApprovalService` needs a signed-in manager, and a test checks that nothing the agent uses can reach it.
 
@@ -93,7 +116,7 @@ Limits: 8 turns, 30 tool calls, 100 seconds, 3 runs a minute for each person.
 
 ```powershell
 dotnet run --project tools/Mowared.Evaluation -- gemini-3.5-flash-lite tune   # only the 20 tuning messages, 1.5 minutes
-dotnet run --project tools/Mowared.Evaluation -- gemini-3.5-flash-lite        # all, 5 minutes
+dotnet run --project tools/Mowared.Evaluation -- gemini-3.5-flash-lite        # all, with the files, 8 minutes
 ```
 
 The replies are saved in `replies/`, so tests and CI measure accuracy without a key. If the instructions change, the tests fail until this runs again. Improve the instructions with the `tune` messages only, or the held-out number stops meaning anything.

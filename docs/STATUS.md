@@ -4,27 +4,32 @@ Last updated: 2026-12-31
 
 ## Now
 
-- **Done:** milestones 1, 2 and 3. The agent asks suppliers, saves clear quotes, leaves unclear ones to a person, and prepares a draft for the manager, who sees the supplier's own words. Accuracy on 36 messages we wrote: 99.4% of fields (`docs/AI.md`). Tests: 30 unit, 109 for reading, 90 on PostgreSQL 17, 8 in a real browser.
-- **Next:** milestone 4, images and PDFs, price history, expiry and alerts.
+- **Done:** milestones 1 to 4. The agent asks suppliers, saves clear quotes, leaves unclear ones to a person, and prepares a draft for the manager. Photos and PDFs fill in the form for a person. Prices far from the usual are marked, expiring quotes are asked for again, and alerts are on the first page. Accuracy on what we wrote ourselves: 99.4% of fields in 36 messages, 98.5% in 13 files (`docs/AI.md`). Tests: 49 unit, 114 for reading, 100 on PostgreSQL 17, 10 in a real browser.
+- **Next:** milestone 5, deployment, README with measured results, demo video.
 
 ## Milestones
 
 - [x] 1. Foundation: database, sign-in, roles, contractor isolation
 - [x] 2. Full flow without AI: request, manual quotes, comparison, approval, order, audit log
 - [x] 3. AI: text extraction, 50+ quote test set, agent with four tools, malicious-quote tests for both
-- [ ] 4. Expansion: images and PDFs, price history, expiry and alerts
+- [x] 4. Expansion: images and PDFs, price history, expiry and alerts
 - [ ] 5. Launch: deployment, README with measured results, demo video
 
 ## Decisions
 
 | Decision | Why |
 |---|---|
-| ASP.NET Core, React, PostgreSQL, Hangfire | Builds on existing .NET skills and adds PostgreSQL |
+| ASP.NET Core, React, PostgreSQL | Builds on existing .NET skills and adds PostgreSQL |
 | One modular application, no microservices | No benefit at this size |
 | Gemini free tier, `gemini-3.5-flash-lite`, behind an interface | No cost. Chosen by our test set: it accepted no planted values |
 | The model quotes its evidence, and code checks it | A model that is wrong often still says it is sure |
 | The agent saves a clear quote alone, a person handles the rest | The owner's choice. The manager sees the original message and a warning before approving |
 | The model with tools never sees supplier text | A malicious message then has nobody to talk to |
+| A quote from a photo or PDF always needs a person | Code cannot check the copied text against the picture, and the test found a misread digit |
+| Files are kept in PostgreSQL | One backup and the same isolation. Move to object storage if there are many |
+| A small background worker, not Hangfire | One repeating job, and all it needs to know is in the data. Running it twice is harmless |
+| A price more than 10% from the 30-day median is a warning, not a score | A person decides. The agent does not draft it. See `docs/COMPARISON.md` |
+| Alerts are worked out on each visit, not stored | An alert cannot outlive its reason |
 | A newer message blocks approving that supplier's older price | The price may have changed |
 | Full flow before any AI | Cost and approval must be reliable code first |
 | Draft, decision and order are separate tables | A wrong status update cannot approve a purchase |
@@ -44,7 +49,8 @@ Last updated: 2026-12-31
 ## Open problems
 
 - The test messages for the AI are ours. Collect real ones, with names removed and permission, before claiming real-world accuracy.
-- Reading a message can take up to about 40 seconds when Gemini is slow, and an agent run up to 100. The user waits on the page. Move runs to Hangfire later.
+- Reading a message can take up to about 40 seconds when Gemini is slow, and an agent run up to 100. The user waits on the page. Move runs to the background later.
+- Alerts are only inside the app. Nobody gets an email.
 - "Sending" a request to suppliers only records it, and officers paste the answers. No email or WhatsApp yet.
 - A supplier's "thank you" counts as a new message. An officer has to save the quote again to clear it.
 - MediatR is in the PRD but not used yet. Newer versions have a commercial licence, so check the terms before adding it.

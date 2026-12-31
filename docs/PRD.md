@@ -85,7 +85,7 @@ These are goals, not results. The README will publish what we actually measure.
 | Backend | ASP.NET Core (.NET 10), EF Core, MediatR, as one modular application |
 | Frontend | React, TypeScript, Tailwind CSS |
 | Database | PostgreSQL |
-| Background jobs | Hangfire |
+| Background jobs | A .NET background service |
 | AI | Gemini free tier; exact model chosen by running our test set |
 | Quality | xUnit, GitHub Actions, Docker Compose |
 

@@ -8,7 +8,7 @@ namespace Mowared.Reading.Tests;
 public sealed class GeminiModelTests
 {
     private const string Good = """
-        {"candidates":[{"content":{"parts":[{"text":"{\"a\":"},{"text":"1}"}]}}],"usageMetadata":{"promptTokenCount":700,"candidatesTokenCount":300,"thoughtsTokenCount":20}}
+        {"candidates":[{"content":{"parts":[{"text":"{\"a\":"},{"text":"1}"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":700,"candidatesTokenCount":300,"thoughtsTokenCount":20}}
         """;
 
     private sealed class Server(params (HttpStatusCode Status, string Body)[] replies) : HttpMessageHandler
@@ -37,6 +37,22 @@ public sealed class GeminiModelTests
         Assert.Equal("rules", (string?)body["systemInstruction"]!["parts"]![0]!["text"]);
         Assert.Equal("message", (string?)body["contents"]![0]!["parts"]![0]!["text"]);
         Assert.Null(body["tools"]);
+    }
+
+    [Theory]
+    [InlineData("STOP", "الطن ب 42000 جنيه", true)]
+    [InlineData("MAX_TOKENS", "الطن ب 42000 جنيه", false)] // the rest of the quote is missing
+    [InlineData("STOP", "NO TEXT", false)]
+    [InlineData("STOP", "  ", false)]
+    public async Task A_file_is_copied_whole_or_not_at_all(string finish, string text, bool usable)
+    {
+        var server = new Server((HttpStatusCode.OK, $$$"""{"candidates":[{"content":{"parts":[{"text":"{{{text}}}"}]},"finishReason":"{{{finish}}}"}]}"""));
+        var copy = new FileCopier(new GeminiModel(new HttpClient(server), new GeminiOptions { ApiKey = "k", Model = "m" })).CopyAsync([1, 2, 3], "image/png", CancellationToken.None);
+        if (usable) Assert.Equal(text, (await copy).Text);
+        else Assert.NotNull((await Assert.ThrowsAsync<ModelUnavailableException>(() => copy)).Usage);
+        var body = server.Calls.Single().Body;
+        Assert.Equal("AQID", (string?)body["contents"]![0]!["parts"]![0]!["inlineData"]!["data"]);
+        Assert.Null(body["tools"]); // whatever the picture says, this model can do nothing
     }
 
     [Fact]

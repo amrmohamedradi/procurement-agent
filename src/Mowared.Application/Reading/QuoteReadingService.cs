@@ -23,6 +23,7 @@ public sealed class QuoteReadingService(PurchaseStore store, QuoteReader reader)
     private async Task<(SupplierMessage Message, string Supplier, QuoteReading Reading)> AskAsync(Actor actor, Guid messageId, CancellationToken cancellationToken)
     {
         var message = await store.Db.SupplierMessages.SingleOrDefaultAsync(m => m.Id == messageId, cancellationToken) ?? throw new NotFoundException("Message");
+        if (message.Text == "") throw new ConflictException("This file has no text to read. Open the file itself.");
         await store.RequireNotOrderedAsync(message.RequestId, cancellationToken);
         var request = await store.GetRequestAsync(message.RequestId, cancellationToken);
         var material = await store.Db.Materials.SingleAsync(m => m.Id == request.MaterialId, cancellationToken);

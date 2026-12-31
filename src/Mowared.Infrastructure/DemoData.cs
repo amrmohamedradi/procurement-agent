@@ -30,15 +30,15 @@ internal static class DemoData
         var nour = Sells("النور لمواد البناء - Nour Materials", "nour@supplier.test", rebar, bricks, cement);
 
         // Past orders give each supplier a delivery record.
-        void History(Supplier supplier, Material material, int onTime, int late)
+        void History(Supplier supplier, Material material, int onTime, int late, int price)
         {
             for (var i = 0; i < onTime + late; i++)
             {
-                var day = now.AddDays(-20 - 12 * i);
+                var day = now.AddDays(-20 - 12 * i - price / 100 % 5);
                 var promised = CairoTime.Today(day).AddDays(5);
                 var request = new MaterialRequest(engineer, tower, material, 10, material.DefaultUnit, promised, day);
                 var rfq = new Rfq(request, supplier, 1, day);
-                var quote = new Quote(rfq, new QuoteTerms(38_000 - 150 * i, "EGP", material.DefaultUnit, false, 10,
+                var quote = new Quote(rfq, new QuoteTerms(price - 250 * i + 170 * (i * 7 % 3), "EGP", material.DefaultUnit, false, 10,
                     material.DefaultUnit, 5_000, promised, day.AddDays(3), "Cash on delivery"), day);
                 var draft = new PurchaseDraft(contractor, request, quote, day);
                 var decision = new Decision(draft, manager, DecisionKind.Approved, null, day);
@@ -48,9 +48,9 @@ internal static class DemoData
                     new Delivery(order, officer, arrived, day.AddDays(10)));
             }
         }
-        History(ahram, rebar, onTime: 2, late: 4);
-        History(saeed, rebar, onTime: 7, late: 1);
-        History(delta, rebar, onTime: 4, late: 1);
+        History(ahram, rebar, onTime: 2, late: 4, price: 37_900);
+        History(saeed, rebar, onTime: 7, late: 1, price: 38_300);
+        History(delta, rebar, onTime: 4, late: 1, price: 38_700);
 
         // One open purchase, ready to compare.
         var needed = CairoTime.Today(now).AddDays(12);

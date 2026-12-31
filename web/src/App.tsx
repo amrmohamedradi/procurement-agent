@@ -7,6 +7,7 @@ import { setUser, useMe } from './data'
 import { useI18n } from './i18n'
 import { CataloguePage } from './pages/CataloguePage'
 import { NewRequestPage } from './pages/NewRequestPage'
+import { PricesPage } from './pages/PricesPage'
 import { RequestsPage } from './pages/RequestsPage'
 import { SignInPage } from './pages/SignInPage'
 import { TeamPage } from './pages/TeamPage'
@@ -43,6 +44,7 @@ function Shell({ user }: { user: User }) {
           <Link to="/" className="flex items-center gap-2 py-3 text-lg font-semibold"><img src="/favicon.svg" alt="" className="size-6" />{t('app')}</Link>
           <nav className="order-last flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
             <NavLink to="/" end className={link}>{t('requests')}</NavLink>
+            {buyer && <NavLink to="/prices" className={link}>{t('prices')}</NavLink>}
             {buyer && <NavLink to="/catalogue" className={link}>{t('catalogue')}</NavLink>}
             {user.role === 'Manager' && <NavLink to="/team" className={link}>{t('team')}</NavLink>}
           </nav>
@@ -61,6 +63,7 @@ function Shell({ user }: { user: User }) {
           <Route index element={<RequestsPage user={user} />} />
           <Route path="requests/new" element={<NewRequestPage />} />
           <Route path="requests/:id" element={<RequestPage user={user} />} />
+          {buyer && <Route path="prices" element={<PricesPage />} />}
           {buyer && <Route path="catalogue" element={<CataloguePage />} />}
           {user.role === 'Manager' && <Route path="team" element={<TeamPage user={user} />} />}
           <Route path="*" element={<p>{t('pageNotFound')} <Link to="/" className="underline">{t('back')}</Link></p>} />

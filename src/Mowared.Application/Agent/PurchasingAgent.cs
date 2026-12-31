@@ -132,7 +132,7 @@ public sealed class PurchasingAgent(IAgentModel model, PurchaseStore store, Purc
     private static AgentOutcome Outcome(PurchaseProgress p) =>
         p.DraftPending ? AgentOutcome.Drafted
         : p.HasWork ? AgentOutcome.Unfinished
-        : p.Suppliers.Any(s => s.State == ReplyState.NeedsPerson) || p.Suppliers.All(s => s.State != ReplyState.NoReply) ? AgentOutcome.NeedsPerson
+        : p.PriceIsFar || p.Suppliers.Any(s => s.State == ReplyState.NeedsPerson) || p.Suppliers.All(s => s.State != ReplyState.NoReply) ? AgentOutcome.NeedsPerson
         : AgentOutcome.WaitingForSuppliers;
 
     private async Task<(JsonNode Result, string? Error)> UseAsync(ToolCall call, MaterialRequest request, CancellationToken cancellationToken)

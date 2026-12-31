@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="quotes.json;replies\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="quotes.json;replies\*.json;files\*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
