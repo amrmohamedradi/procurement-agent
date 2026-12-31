@@ -15,6 +15,13 @@ public sealed record LandedCost(decimal GoodsBeforeVat, decimal Vat, decimal Del
         if (delivery < 0) throw new DomainException("Delivery cost cannot be negative.");
         if (vatRate is < 0 or >= 1) throw new DomainException("VAT rate must be between 0 and 1.");
 
+        var cost = Split(quantity, quantityUnit, unitPrice, priceUnit, priceIncludesVat, vatRate, delivery);
+        return cost.Total < 100_000_000_000_000m ? cost : throw new DomainException("The total is too large.");
+    }
+
+    private static LandedCost Split(decimal quantity, Unit quantityUnit, decimal unitPrice, Unit priceUnit,
+        bool priceIncludesVat, decimal vatRate, decimal delivery)
+    {
         // Convert the quantity into the unit the supplier priced in, then multiply once.
         var quoted = Round(Units.Convert(quantity, quantityUnit, priceUnit) * unitPrice);
 

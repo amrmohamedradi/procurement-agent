@@ -19,6 +19,7 @@ public sealed class MaterialRequest : TenantEntity
         if (site.ContractorId != ContractorId || material.ContractorId != ContractorId)
             throw new DomainException("Site and material must belong to the requester's contractor.");
         if (quantity <= 0) throw new DomainException("Quantity must be positive.");
+        Storable(quantity, "Quantity");
         Units.Convert(quantity, unit, material.DefaultUnit); // rejects e.g. rebar in cubic metres
         RequestedByUserId = requestedBy.Id;
         SiteId = site.Id;
@@ -55,6 +56,7 @@ public sealed class Rfq : TenantEntity
 /// <summary>Terms as the supplier stated them. Null means "not stated": never replace it with a guess.</summary>
 public sealed record QuoteTerms(
     decimal? UnitPrice,
+    string? Currency,
     Unit? PriceUnit,
     bool? PriceIncludesVat,
     decimal? Quantity,
@@ -75,6 +77,12 @@ public sealed class Quote : TenantEntity
 
     public Quote(Rfq rfq, QuoteTerms terms, DateTimeOffset now) : base(rfq.ContractorId)
     {
+        Storable(terms.UnitPrice, "Unit price");
+        Storable(terms.Quantity, "Quantity");
+        Storable(terms.DeliveryCost, "Delivery cost");
+        Storable(terms.PaymentTerms, "Payment terms");
+        if (terms.Currency is { } currency && (currency.Length != 3 || !currency.All(char.IsAsciiLetterUpper)))
+            throw new DomainException("Currency must be a 3-letter code such as EGP.");
         RequestId = rfq.RequestId;
         RfqId = rfq.Id;
         Terms = terms;

@@ -439,6 +439,11 @@ namespace Mowared.Infrastructure.Migrations
                         {
                             b1.IsRequired();
 
+                            b1.Property<string>("Currency")
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("terms_currency");
+
                             b1.Property<decimal?>("DeliveryCost")
                                 .HasPrecision(18, 4)
                                 .HasColumnType("numeric(18,4)")
@@ -662,11 +667,19 @@ namespace Mowared.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("role");
+
+                    b.Property<Guid>("SecurityStamp")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_stamp");
 
                     b.HasKey("Id")
                         .HasName("pk_users");

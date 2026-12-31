@@ -48,14 +48,26 @@ This repeats some data, but prices and delivery history can never mix.
 | One decision per draft, one order per request | | Unique indexes |
 | Drafts, decisions, orders and audit never change | No setters | `write_once` triggers |
 | Rows never link across contractors | Constructors | Composite foreign keys |
-| A contractor changes only its own rows | `SaveChanges` guard, and `contractor_id` in every update | Not yet |
-| A contractor reads only its own rows | EF Core query filters | Not yet |
+| A contractor changes only its own rows | `SaveChanges` guard, and `contractor_id` in every update | Row-level security |
+| A contractor reads only its own rows | EF Core query filters | Row-level security |
+
+## Two database logins
+
+| Login | Used by | Can do |
+|---|---|---|
+| Owner (`mowared`) | Migrations and demo data only | Everything |
+| App (`mowared_web`) | The running API | Read and add its own contractor's rows, change a few columns. No deletes, no table changes |
+
+On every connection the API tells PostgreSQL which contractor it works for. Row-level security then hides all other rows, even from raw SQL. With no contractor set, nothing is visible.
+
+Before sign-in the contractor is unknown. One function, `find_sign_in`, returns two ids for one exact email. It is the only way past row-level security.
 
 ## Known limits
 
-- Isolation of reads and updates lives in EF Core only. Raw SQL skips it, and so does EF Core's `Reload`. PostgreSQL row-level security is the planned second layer.
+- The API is trusted to set the right contractor on its connection. Someone who could run any SQL through the app login could set a different one, or add a manager.
 - The database trusts the `decided_at` time and manager id it is given. The API must take both from the server clock and the signed-in user, never from the request body.
-- The owner of the tables can disable triggers. The deployed app must connect with a separate, less powerful database user.
+- Prices and quantities keep 4 decimals. The domain refuses more instead of rounding.
+- Only EGP quotes can become a draft.
 
 ## Run the tests
 

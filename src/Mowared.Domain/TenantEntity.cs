@@ -18,5 +18,15 @@ public abstract class TenantEntity
     }
 
     protected static string Required(string value, string field) =>
-        string.IsNullOrWhiteSpace(value) ? throw new DomainException($"{field} is required.") : value.Trim();
+        string.IsNullOrWhiteSpace(value) ? throw new DomainException($"{field} is required.") : Storable(value, field)!.Trim();
+
+    /// <summary>PostgreSQL text cannot hold the NUL character.</summary>
+    protected static string? Storable(string? value, string field) =>
+        value?.Contains('\0') == true ? throw new DomainException($"{field} contains an invalid character.") : value;
+
+    /// <summary>The database keeps 4 decimals. Refuse more, because rounding silently would change the price.</summary>
+    protected static decimal? Storable(decimal? value, string field) =>
+        value is { } number && (decimal.Round(number, 4) != number || Math.Abs(number) >= 1_000_000_000_000m)
+            ? throw new DomainException($"{field} must have at most 4 decimals and be below one trillion.")
+            : value;
 }

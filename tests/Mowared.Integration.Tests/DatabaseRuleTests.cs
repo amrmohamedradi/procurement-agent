@@ -6,11 +6,12 @@ using static Mowared.Integration.Tests.Scenario;
 namespace Mowared.Integration.Tests;
 
 /// <summary>Raw SQL is used on purpose: these rules must hold when the C# code is skipped.</summary>
-public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
+[Collection("database")]
+public class DatabaseRuleTests(DatabaseFixture fixture)
 {
     private async Task<int> InsertDecision(Scenario s, Guid userId, string kind = "Approved", DateTimeOffset? at = null, Guid? contractorId = null)
     {
-        await using var db = fixture.Open(null);
+        await using var db = fixture.OpenAsOwner();
         return await db.Database.ExecuteSqlAsync($"""
             INSERT INTO decisions (id, contractor_id, request_id, draft_id, decided_by_user_id, kind, decided_at)
             VALUES ({Guid.NewGuid()}, {contractorId ?? s.Contractor.Id}, {s.Request.Id}, {s.Draft.Id}, {userId}, {kind}, {at ?? Now})
@@ -77,7 +78,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     {
         var s = await SaveAsync(fixture);
         await InsertDecision(s, s.Manager.Id, "Rejected");
-        await using var db = fixture.Open(null);
+        await using var db = fixture.OpenAsOwner();
         await Rejects(expected, () => db.Database.ExecuteSqlAsync($"""
             INSERT INTO purchase_orders (id, contractor_id, request_id, draft_id, decision_id, decision_kind, issued_at)
             SELECT {Guid.NewGuid()}, contractor_id, request_id, draft_id, id, {claimedKind}, {Now}
@@ -93,15 +94,16 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     [InlineData("TRUNCATE audit_entries")]
     public async Task History_cannot_be_rewritten(string sql)
     {
-        await using var db = fixture.Open(null);
+        await using var db = fixture.OpenAsOwner();
         await Rejects(PostgresErrorCodes.RestrictViolation, () => db.Database.ExecuteSqlRawAsync(sql));
     }
 
+    // These use the owner connection so that EF Core's own protection is tested without row security behind it.
     [Fact]
     public async Task Contractor_cannot_read_another_contractors_rows()
     {
         var (mine, theirs) = (await SaveAsync(fixture), await SaveAsync(fixture));
-        await using var db = fixture.Open(mine.Contractor.Id);
+        await using var db = fixture.OpenAsOwner(mine.Contractor.Id);
         Assert.Equal(mine.Quote.Id, (await db.Quotes.SingleAsync()).Id);
         Assert.Null(await db.Quotes.FirstOrDefaultAsync(q => q.Id == theirs.Quote.Id));
         Assert.Equal(mine.Contractor.Id, (await db.Contractors.SingleAsync()).Id);
@@ -120,7 +122,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     public async Task Contractor_cannot_write_into_another_contractor()
     {
         var (mine, theirs) = (await SaveAsync(fixture), await SaveAsync(fixture));
-        await using var db = fixture.Open(mine.Contractor.Id);
+        await using var db = fixture.OpenAsOwner(mine.Contractor.Id);
         db.Add(new Supplier(theirs.Contractor.Id, "Intruder", "x@example.test"));
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
     }
@@ -129,7 +131,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     public async Task Foreign_keys_cannot_cross_contractors()
     {
         var (mine, theirs) = (await SaveAsync(fixture), await SaveAsync(fixture));
-        await using var db = fixture.Open(null);
+        await using var db = fixture.OpenAsOwner();
         await Rejects(PostgresErrorCodes.ForeignKeyViolation, () => db.Database.ExecuteSqlAsync($"""
             INSERT INTO rfqs (id, contractor_id, request_id, supplier_id, round, sent_at)
             VALUES ({Guid.NewGuid()}, {mine.Contractor.Id}, {mine.Request.Id}, {theirs.Supplier.Id}, 1, {Now})
@@ -140,7 +142,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     public async Task Row_cannot_be_taken_over_by_claiming_its_id()
     {
         var (mine, theirs) = (await SaveAsync(fixture), await SaveAsync(fixture));
-        await using (var db = fixture.Open(mine.Contractor.Id))
+        await using (var db = fixture.OpenAsOwner(mine.Contractor.Id))
         {
             db.Update(ForgedCopy(mine, theirs));
             await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync());
@@ -163,7 +165,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture) : IClassFixture<Database
     {
         var s = await SaveAsync(fixture);
         var draftId = Guid.NewGuid();
-        await using var db = fixture.Open(null);
+        await using var db = fixture.OpenAsOwner();
         await Rejects(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlAsync($"""
             WITH draft AS (
                 INSERT INTO purchase_drafts (id, contractor_id, request_id, quote_id, quantity, unit, goods_before_vat,

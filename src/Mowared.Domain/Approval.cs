@@ -34,12 +34,13 @@ public sealed class PurchaseDraft : TenantEntity
 
         if (quote.Terms is not
             {
-                UnitPrice: { } unitPrice, PriceUnit: { } priceUnit, PriceIncludesVat: { } includesVat,
+                UnitPrice: { } unitPrice, Currency: { } currency, PriceUnit: { } priceUnit, PriceIncludesVat: { } includesVat,
                 Quantity: { } quantity, QuantityUnit: { } quantityUnit, DeliveryCost: { } delivery,
                 DeliveryDate: { } deliveryDate, ValidUntil: { } validUntil, PaymentTerms: { } paymentTerms,
             })
             throw new DomainException("The quote has missing fields. A person must complete it first.");
 
+        if (currency != "EGP") throw new DomainException("Only quotes in EGP can be compared and purchased.");
         if (validUntil <= now) throw new DomainException("The quote has expired.");
         if (Units.Convert(quantity, quantityUnit, request.Unit) < request.Quantity)
             throw new DomainException("The quote does not cover the requested quantity.");
@@ -90,7 +91,7 @@ public sealed class Decision : TenantEntity
         DraftId = draft.Id;
         DecidedByUserId = decidedBy.Id;
         Kind = kind;
-        Note = note;
+        Note = Storable(note, "Note");
         DecidedAt = now;
     }
 }

@@ -10,7 +10,7 @@ public class ApprovalTests
     private readonly MaterialRequest _request;
     private readonly Rfq _rfq;
 
-    private static readonly QuoteTerms Complete = new(38_000, Unit.Tonne, false, 40, Unit.Tonne, 20_000,
+    private static readonly QuoteTerms Complete = new(38_000, "EGP", Unit.Tonne, false, 40, Unit.Tonne, 20_000,
         new DateOnly(2027, 1, 15), Now.AddDays(2), "Cash on delivery");
 
     public ApprovalTests()
@@ -72,10 +72,16 @@ public class ApprovalTests
         Assert.Equal(DecisionKind.Rejected, new Decision(draft, manager, DecisionKind.Rejected, null, later).Kind);
     }
 
+    [Fact]
+    public void A_price_the_database_would_round_is_refused() =>
+        Assert.Throws<DomainException>(() => new Quote(_rfq, Complete with { UnitPrice = 1.23456m }, Now));
+
     public static TheoryData<QuoteTerms> UnusableTerms => new()
     {
         Complete with { PriceIncludesVat = null },
         Complete with { DeliveryCost = null },
+        Complete with { Currency = null },
+        Complete with { Currency = "USD" },
         Complete with { ValidUntil = null },
         Complete with { ValidUntil = Now },
         Complete with { Quantity = 39 },

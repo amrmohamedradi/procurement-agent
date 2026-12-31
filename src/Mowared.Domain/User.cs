@@ -10,6 +10,12 @@ public sealed class User : TenantEntity
     public UserRole Role { get; private set; }
     public bool IsActive { get; private set; } = true;
 
+    /// <summary>Null until a password is set, and then the user cannot sign in.</summary>
+    public string? PasswordHash { get; private set; }
+
+    /// <summary>Copied into each sign-in cookie. Changing it ends every open session of this user.</summary>
+    public Guid SecurityStamp { get; private set; } = Guid.NewGuid();
+
     private User() { }
 
     public User(Guid contractorId, string email, string displayName, UserRole role) : base(contractorId)
@@ -19,5 +25,18 @@ public sealed class User : TenantEntity
         Role = role;
     }
 
-    public void Deactivate() => IsActive = false;
+    public void SetPasswordHash(string hash)
+    {
+        PasswordHash = Required(hash, "Password hash");
+        SecurityStamp = Guid.NewGuid();
+    }
+
+    /// <summary>Signs the user out on every device.</summary>
+    public void EndSessions() => SecurityStamp = Guid.NewGuid();
+
+    public void Deactivate()
+    {
+        IsActive = false;
+        SecurityStamp = Guid.NewGuid();
+    }
 }

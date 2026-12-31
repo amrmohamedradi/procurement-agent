@@ -11,7 +11,7 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<Mow
         var connection = Environment.GetEnvironmentVariable("MOWARED_DB")
             ?? "Host=localhost;Port=5432;Database=mowared;Username=mowared;Password=mowared_dev";
         var options = new DbContextOptionsBuilder<MowaredDbContext>()
-            .UseNpgsql(connection).UseSnakeCaseNamingConvention().Options;
+            .UseMowaredDatabase(connection).Options;
         return new MowaredDbContext(options, new NoTenant());
     }
 

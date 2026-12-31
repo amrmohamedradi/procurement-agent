@@ -13,7 +13,7 @@ public interface ITenantContext
 
 public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options, ITenantContext tenant) : DbContext(options)
 {
-    private Guid? CurrentContractorId => tenant.ContractorId;
+    internal Guid? CurrentContractorId => tenant.ContractorId;
 
     public DbSet<Contractor> Contractors => Set<Contractor>();
     public DbSet<User> Users => Set<User>();
@@ -73,7 +73,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
         // can only ever be about the same request as the quote they came from.
         Tenant<Quote>(builder, e =>
         {
-            e.ComplexProperty(x => x.Terms);
+            e.ComplexProperty(x => x.Terms, terms => terms.Property(x => x.Currency).HasMaxLength(3));
             e.HasOne<Rfq>().WithMany()
                 .HasForeignKey(x => new { x.ContractorId, x.RfqId, x.RequestId })
                 .HasPrincipalKey(x => new { x.ContractorId, x.Id, x.RequestId })
