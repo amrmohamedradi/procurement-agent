@@ -22,8 +22,8 @@ if ($LASTEXITCODE -ne 0) { Write-Host 'The database did not start.' -ForegroundC
 
 # The API serves the built screens, so build them when the source is newer.
 $built = Get-Item 'src/Mowared.Api/wwwroot/index.html' -ErrorAction SilentlyContinue
-# The fonts folder itself changes when a font is added, even if the file is old.
-$newest = @(Get-Item 'web/fonts') + @(Get-ChildItem 'web/src', 'web/public', 'web/index.html', 'web/package-lock.json', 'web/vite.config.ts' -Recurse -File) |
+# A folder changes when a font is added, even if the file is old.
+$newest = @(Get-Item 'web/fonts') + @(Get-ChildItem 'web/fonts' -Recurse -Directory) + @(Get-ChildItem 'web/src', 'web/public', 'web/index.html', 'web/package-lock.json', 'web/vite.config.ts' -Recurse -File) |
     Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $built -or $built.LastWriteTime -lt $newest.LastWriteTime) {
     if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { Write-Host 'Install Node.js to build the screens.' -ForegroundColor Red; exit 1 }

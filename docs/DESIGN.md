@@ -25,4 +25,4 @@ So: a light page, dark ink, dense but calm tables, and one highlighter colour.
 - Wrap names and supplier text in `<bdi>`, inside another element, or mixed Arabic and English text lines up on the wrong side.
 - The server's errors are in English. `i18n.tsx` turns them into text for the user.
 
-Colours are in `web/src/styles.css`. The font is Thmanyah Sans, with IBM Plex Sans Arabic as the fallback. The Thmanyah files must never be committed: see `web/fonts/README.md`.
+Colours are in `web/src/styles.css`. The font is Thmanyah Sans, with IBM Plex Sans Arabic as the fallback. Digits, commas and points always come from IBM Plex, because Thmanyah's tiny comma makes an amount easy to misread. The Thmanyah files must never be committed: see `web/fonts/README.md`.
