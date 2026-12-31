@@ -139,6 +139,14 @@ test('the assistant works from request to draft, and the manager compares with t
 
   const unclear = officer.getByRole('listitem').filter({ hasText: 'Check: Does the price' })
   await unclear.getByRole('button', { name: /^Record quote/ }).click()
+  // The same message would be unclear again, but a new one may be left to the assistant.
+  const message = officer.getByLabel('Supplier’s message')
+  const leave = officer.getByRole('button', { name: 'Leave it to the assistant' })
+  await expect(leave).toHaveCount(0)
+  const original = await message.inputValue()
+  await message.fill(`${original} شامل الضريبة`)
+  await expect(leave).toBeEnabled()
+  await message.fill(original)
   await officer.getByRole('button', { name: 'Read the message' }).click()
   const form = officer.getByRole('form', { name: 'Save quote' })
   await expect(form.locator('[name=unitPrice]')).toHaveValue(String(900 + count - 1))
@@ -173,6 +181,14 @@ async function materialWithHistory(officer: Page) {
   }
   return name
 }
+
+test('the prices page fits a phone', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@nile.test', 'ar')
+  await officer.setViewportSize({ width: 360, height: 800 })
+  await officer.goto('/prices')
+  await expect(officer.locator('main table')).toBeVisible()
+  expect(await officer.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
 
 const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 

@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-- **Done:** milestones 1 to 4. The agent asks suppliers, saves clear quotes, leaves unclear ones to a person, and prepares a draft for the manager. Photos and PDFs fill in the form for a person. Prices far from the usual are marked, expiring quotes are asked for again, and alerts are on the first page. Accuracy on what we wrote ourselves: 99.4% of fields in 36 messages, 98.5% in 13 files (`docs/AI.md`). Tests: 49 unit, 114 for reading, 100 on PostgreSQL 17, 10 in a real browser.
+- **Done:** milestones 1 to 4. The agent asks suppliers, saves clear quotes, leaves unclear ones to a person, and prepares a draft for the manager. Photos and PDFs fill in the form for a person. Prices far from the usual are marked, expiring quotes are asked for again, and alerts are on the first page. Accuracy on what we wrote ourselves: 99.4% of fields in 36 messages, 98.5% in 13 files (`docs/AI.md`). Tests: 49 unit, 114 for reading, 100 on PostgreSQL 17, 11 in a real browser.
 - **Next:** milestone 5, deployment, README with measured results, demo video.
 
 ## Milestones

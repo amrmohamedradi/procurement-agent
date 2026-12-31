@@ -59,6 +59,8 @@ export function QuoteForm({ rfq, request, received, onDone }: { rfq: Rfq; reques
   const busy = ask.isPending || again.isPending || send.isPending || leave.isPending
   const problem = ask.error ?? again.error ?? send.error ?? leave.error
   const reading = result?.reading
+  /** The assistant already gave this exact message to a person. A new one it may try. */
+  const canLeave = !sent && (source?.state !== 'NeedsPerson' || message.trim() !== source.text.trim())
   /** Only the last action may speak. */
   const start = (action: () => void) => { for (const m of [ask, again, send, leave]) m.reset(); setTooLarge(false); action() }
   const pick = (file: File | undefined) => {
@@ -73,7 +75,7 @@ export function QuoteForm({ rfq, request, received, onDone }: { rfq: Rfq; reques
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {!sent && <Button type="submit" busy={ask.isPending} disabled={!message.trim() || busy}>{t('readMessage')}</Button>}
           {sent && sent.text && !reading && <Button busy={again.isPending} disabled={busy} onClick={() => start(() => again.mutate(sent.file.messageId))}>{t('readMessage')}</Button>}
-          {!sent && source?.state !== 'NeedsPerson' && <Button busy={leave.isPending} disabled={!message.trim() || busy} onClick={() => start(() => leave.mutate(message))}>{t('leaveToAgent')}</Button>}
+          {canLeave && <Button busy={leave.isPending} disabled={!message.trim() || busy} onClick={() => start(() => leave.mutate(message))}>{t('leaveToAgent')}</Button>}
           <Button busy={send.isPending} disabled={busy} onClick={() => picker.current?.click()}><Paperclip aria-hidden className="size-4" />{t(sent ? 'otherFile' : 'addFile')}</Button>
           <input ref={picker} type="file" hidden aria-label={t('addFile')} accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
           {sent && <Button kind="quiet" disabled={busy} onClick={() => start(() => { setSent(null); show(undefined) })}>{t('writeInstead')}</Button>}

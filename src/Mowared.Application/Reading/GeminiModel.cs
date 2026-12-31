@@ -19,7 +19,8 @@ public sealed class GeminiOptions
 
 public sealed class GeminiModel(HttpClient http, GeminiOptions options) : ITextModel, IAgentModel, IFileModel
 {
-    private const int Attempts = 2;
+    /// <summary>"Busy" comes back at once, so it is worth a third try. Silence costs the full timeout, so it gets two.</summary>
+    private const int Attempts = 3, SilentAttempts = 2;
 
     public string Name => options.Model;
 
@@ -117,8 +118,8 @@ public sealed class GeminiModel(HttpClient http, GeminiOptions options) : ITextM
                 failure = e;
             }
             var worthRetrying = status is null or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError;
-            if (!worthRetrying || attempt == Attempts) throw new ModelUnavailableException($"Gemini did not answer ({(status is { } s ? (int)s : "no response")}).", failure);
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+            if (!worthRetrying || attempt >= (status is null ? SilentAttempts : Attempts)) throw new ModelUnavailableException($"Gemini did not answer ({(status is { } s ? (int)s : "no response")}).", failure);
+            await Task.Delay(TimeSpan.FromSeconds(attempt == 1 ? 1 : 4), cancellationToken);
         }
     }
 

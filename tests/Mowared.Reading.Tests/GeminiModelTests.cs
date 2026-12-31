@@ -64,7 +64,7 @@ public sealed class GeminiModelTests
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.ServiceUnavailable, 2)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, 3)] // a busy minute is common on the free tier
     [InlineData(HttpStatusCode.Forbidden, 1)] // a wrong key does not get better by asking again
     public async Task Then_it_gives_up(HttpStatusCode status, int calls)
     {

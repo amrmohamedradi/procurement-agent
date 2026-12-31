@@ -52,7 +52,7 @@ function Prices({ history }: { history: PriceHistory }) {
   const rows = prices.filter((p) => !supplier || p.supplier === supplier).reverse()
   return (
     <div className="grid gap-8">
-      <section>
+      <section className="min-w-0">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-prose">
             <h2 className="text-lg">{market ? t('marketNow', { x: money(market.median), unit: t(`per_${unit}`) }) : t('marketFew')}</h2>
@@ -66,7 +66,7 @@ function Prices({ history }: { history: PriceHistory }) {
         </div>
         <PriceChart prices={prices} market={market} supplier={supplier} />
       </section>
-      <section>
+      <section className="min-w-0">
         <table className="w-full border-y border-line bg-sheet">
           <thead><tr className="border-b border-line text-sm text-soft">
             <th scope="col" className="px-3 py-2 text-start font-normal">{t('date')}</th><th scope="col" className="px-3 py-2 text-start font-normal">{t('supplier')}</th>
@@ -74,7 +74,7 @@ function Prices({ history }: { history: PriceHistory }) {
           </tr></thead>
           <tbody>{(open ? rows : rows.slice(0, shortList)).map((p) => (
             <tr key={p.requestId + p.supplier} className="border-line not-first:border-t">
-              <td className="px-1 whitespace-nowrap"><Link to={`/requests/${p.requestId}`} title={t('seeRequest')} className="inline-flex min-h-11 items-center px-2 underline">{moment(p.at)}</Link></td>
+              <td className="px-1 sm:whitespace-nowrap"><Link to={`/requests/${p.requestId}`} title={t('seeRequest')} className="inline-flex min-h-11 items-center px-2 underline">{moment(p.at)}</Link></td>
               <td className="px-3 py-2"><bdi>{p.supplier}</bdi></td>
               <td className="px-3 py-2 text-end font-medium whitespace-nowrap">{money(p.price)}</td>
             </tr>

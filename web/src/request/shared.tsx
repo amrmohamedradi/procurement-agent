@@ -21,13 +21,13 @@ export function DeliveryRecord({ record }: { record: Offer['record'] }) {
 export function SourceMessage({ text, file, label }: { text: string; file: SourceFile | null; label?: string }) {
   const { t } = useI18n()
   return (
-    <div className="grid min-w-0 gap-3">
+    <div className={`grid min-w-0 gap-3 ${file && text ? 'lg:grid-cols-2 lg:gap-5' : ''}`}>
       {file && <FileView file={file} label={label ?? t('supplierFile')} />}
       {file && !text && <p className="text-sm text-warn">{t('fileUnread')}</p>}
       {text && (
         <figure className="min-w-0">
           <figcaption className="text-sm text-soft">{file ? t('fileText') : label ?? t('message')}</figcaption>
-          <blockquote dir="auto" tabIndex={0} className="mt-1 max-h-48 overflow-y-auto rounded-md bg-sunk px-3 py-2 break-words whitespace-pre-wrap">{text}</blockquote>
+          <blockquote dir="auto" tabIndex={0} className={`mt-1 ${file ? 'max-h-96' : 'max-h-48'} overflow-y-auto rounded-md bg-sunk px-3 py-2 break-words whitespace-pre-wrap`}>{text}</blockquote>
         </figure>
       )}
     </div>
