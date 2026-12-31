@@ -1,0 +1,28 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// Its own database and port, so a run never touches the data you are looking at.
+const url = 'https://localhost:7181'
+const database = 'Host=localhost;Port=5432;Database=mowared_e2e'
+
+export default defineConfig({
+  testDir: 'e2e',
+  workers: 1,
+  timeout: 60_000, // one test signs in three people
+  forbidOnly: !!process.env.CI,
+  reporter: 'list',
+  use: {
+    ...devices['Desktop Chrome'],
+    // Uses the Chrome you already have. CI installs its own Chromium.
+    ...(process.env.CI ? {} : { channel: 'chrome' }),
+    baseURL: url, ignoreHTTPSErrors: true, trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: 'dotnet run --no-launch-profile --project ../src/Mowared.Api',
+    url: `${url}/health`, ignoreHTTPSErrors: true, timeout: 120_000, reuseExistingServer: !process.env.CI,
+    env: {
+      ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: url, SignIn__AttemptsPerMinute: '1000',
+      ConnectionStrings__Owner: `${database};Username=mowared;Password=mowared_dev`,
+      ConnectionStrings__App: `${database};Username=mowared_web;Password=mowared_web_dev`,
+    },
+  },
+})

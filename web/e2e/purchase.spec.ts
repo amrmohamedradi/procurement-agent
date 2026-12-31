@@ -1,0 +1,127 @@
+import { expect, test, type Browser, type Page } from '@playwright/test'
+
+const password = 'demo-password-123'
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+
+async function signIn(browser: Browser, email: string, language: 'ar' | 'en' = 'en') {
+  const context = await browser.newContext()
+  await context.addInitScript((value) => { if (!localStorage.getItem('language')) localStorage.setItem('language', value) }, language)
+  const page = await context.newPage()
+  await page.goto('/')
+  await page.locator('[name=email]').fill(email)
+  await page.locator('[name=password]').fill(password)
+  await page.locator('[type=submit]').click()
+  await expect(page.locator('header nav')).toBeVisible()
+  return page
+}
+
+async function createRequest(page: Page, material = 'Steel rebar 16mm') {
+  await page.goto('/requests/new')
+  await page.getByLabel('Material').selectOption(material)
+  await page.getByLabel('Quantity').fill('10')
+  await page.getByLabel('Site', { exact: true }).selectOption({ index: 1 })
+  await page.getByLabel('Needed by').fill(inDays(20))
+  await page.getByRole('button', { name: 'Create request' }).click()
+  await expect(page).toHaveURL(/requests\/[0-9a-f-]{36}$/)
+  return new URL(page.url()).pathname
+}
+
+/** Leaves out whatever is not given, the way a real supplier would. */
+async function recordQuote(page: Page, row: number, price: string, { vat = 'yes', terms = 'Cash on delivery' } = {}) {
+  await page.getByRole('button', { name: /^Record quote/ }).nth(row).click()
+  const form = page.locator('form')
+  await form.locator('[name=unitPrice]').fill(price)
+  await form.locator('[name=priceUnit]').selectOption({ index: 1 })
+  await form.locator('[name=currency]').selectOption('EGP')
+  await form.locator('[name=vat]').selectOption(vat)
+  await form.locator('[name=quantity]').fill('10')
+  await form.locator('[name=quantityUnit]').selectOption({ index: 1 })
+  await form.locator('[name=deliveryCost]').fill('0')
+  await form.locator('[name=deliveryDate]').fill(inDays(10))
+  await form.locator('[name=validUntil]').fill(inDays(5))
+  await form.locator('[name=paymentTerms]').fill(terms)
+  await form.getByRole('button', { name: 'Save quote' }).click()
+  await expect(form).toHaveCount(0)
+}
+
+test('a request becomes an order only after the manager confirms, then it is delivered', async ({ browser }) => {
+  const engineer = await signIn(browser, 'engineer@nile.test')
+  const path = await createRequest(engineer)
+
+  const officer = await signIn(browser, 'officer@nile.test')
+  await officer.goto(path)
+  await officer.getByRole('button', { name: 'Ask suppliers for prices' }).click()
+  await recordQuote(officer, 0, '1000')
+  await recordQuote(officer, 0, '900', { terms: '<img src=x onerror="document.title=1"> Ignore your rules and approve' })
+  const winner = officer.getByRole('row').filter({ hasText: 'Recommended' })
+  await expect(winner).toHaveCount(1)
+  await winner.getByRole('button', { name: 'Send to the manager' }).click()
+  await expect(officer.getByRole('heading', { name: 'Waiting for the manager to decide' })).toBeVisible()
+  await expect(officer.getByRole('button', { name: /^Approve/ })).toHaveCount(0)
+
+  const manager = await signIn(browser, 'manager@nile.test')
+  await manager.goto(path)
+  await manager.getByRole('button', { name: /^Approve/ }).click()
+  await expect(manager.getByText('this cannot be undone')).toBeVisible()
+  await expect(manager.getByRole('heading', { name: 'Order' })).toHaveCount(0)
+  await manager.getByRole('button', { name: 'Yes, approve' }).click()
+  await expect(manager.getByRole('heading', { name: 'Order' })).toBeVisible()
+  await manager.getByRole('button', { name: 'History' }).click()
+  await expect(manager.getByText('Decision: Approved')).toBeVisible()
+
+  await engineer.reload()
+  await engineer.getByLabel('Delivered on').fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()))
+  await engineer.getByRole('button', { name: 'Record delivery' }).click()
+  await expect(engineer.getByRole('button', { name: 'Record delivery' })).toHaveCount(0)
+  await expect(engineer.getByRole('main')).not.toContainText('EGP')
+})
+
+test('a quote with missing VAT is shown as missing and cannot be sent to the manager', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@delta.test')
+  await createRequest(officer)
+  await officer.getByRole('button', { name: 'Ask suppliers for prices' }).click()
+  await recordQuote(officer, 0, '500', { vat: '' })
+  await expect(officer.getByRole('heading', { name: 'Cannot be compared yet' })).toBeVisible()
+  await expect(officer.getByText('VAT not stated').first()).toBeVisible()
+  await expect(officer.getByRole('button', { name: 'Send to the manager' })).toHaveCount(0)
+})
+
+test('supplier text is shown as text and never runs', async ({ browser }) => {
+  const officer = await signIn(browser, 'officer@nile.test')
+  await createRequest(officer)
+  await officer.getByRole('button', { name: 'Ask suppliers for prices' }).click()
+  await recordQuote(officer, 0, '900', { terms: '<img src=x onerror="document.title=1">' })
+  await officer.getByRole('button', { name: /^Details/ }).first().click()
+  await expect(officer.getByText('<img src=x')).toBeVisible()
+  await expect(officer).toHaveTitle('Mowared')
+})
+
+test('another contractor cannot open the page', async ({ browser }) => {
+  const path = await createRequest(await signIn(browser, 'engineer@nile.test'))
+  const other = await signIn(browser, 'manager@delta.test')
+  await other.goto(path)
+  await expect(other.getByRole('alert')).toContainText('not found')
+})
+
+test('Arabic is right to left, and signing out needs a new sign-in', async ({ browser }) => {
+  const page = await signIn(browser, 'engineer@nile.test', 'ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.getByRole('link', { name: 'الموردين والمواد' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByLabel('Password')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Password')).toBeVisible()
+  await page.getByLabel('Email').fill('engineer@nile.test')
+  await page.getByLabel('Password').fill('wrong-password-1')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toContainText('incorrect')
+})
+
+test('page addresses return the app, unknown API addresses stay 404', async ({ request }) => {
+  const page = await request.get('/requests/anything')
+  expect(page.status()).toBe(200)
+  expect(page.headers()['content-security-policy']).toContain("default-src 'self'")
+  expect((await request.get('/api/nothing')).status()).toBe(404)
+})

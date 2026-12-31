@@ -483,3 +483,8 @@ $RECYCLE.BIN/
 
 .env
 node_modules/
+
+# Built from web/
+src/Mowared.Api/wwwroot/
+playwright-report/
+*.tsbuildinfo

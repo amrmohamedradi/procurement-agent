@@ -48,6 +48,8 @@ if (app.Environment.IsDevelopment())
 else
     app.UseHsts();
 app.UseHttpsRedirection();
+app.UseSecurityHeaders();
+app.UseStaticFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -62,6 +64,7 @@ app.MapAuthentication();
 app.MapUsers();
 app.MapCatalogue();
 app.MapPurchases();
+app.MapWebApp();
 
 app.Run();
 

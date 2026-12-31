@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+
+/* See docs/DESIGN.md. "marker" is the highlighter pen: it only ever means "recommended". */
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', sans-serif;
+
+  --color-*: initial;
+  --color-page: oklch(0.972 0.004 165);
+  --color-sheet: oklch(0.995 0.002 165);
+  --color-sunk: oklch(0.945 0.006 165);
+  --color-line: oklch(0.885 0.008 165);
+  --color-edge: oklch(0.62 0.014 165);
+  --color-ink: oklch(0.255 0.02 170);
+  --color-ink-2: oklch(0.36 0.022 170);
+  --color-soft: oklch(0.46 0.016 170);
+  --color-marker: oklch(0.925 0.165 113);
+  --color-marker-wash: oklch(0.972 0.055 113);
+  --color-good: oklch(0.44 0.1 155);
+  --color-good-wash: oklch(0.95 0.035 155);
+  --color-warn: oklch(0.47 0.11 55);
+  --color-warn-wash: oklch(0.955 0.035 65);
+  --color-bad: oklch(0.47 0.16 27);
+  --color-bad-wash: oklch(0.955 0.025 27);
+}
+
+@layer base {
+  html { background: var(--color-page); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; font-size: 1rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  button, summary, select, [role='button'] { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+}
+
+@utility control {
+  @apply block min-h-11 w-full rounded-md border border-edge bg-sheet px-3 py-2 text-ink;
+  &[aria-invalid='true'] { border-color: var(--color-bad); }
+}

@@ -9,6 +9,7 @@ Current progress, next step and decisions (keep this file up to date):
 Read when relevant:
 - `docs/PRD.md`: requirements, targets, milestones
 - `docs/COMPARISON.md`: how quotes are scored
+- `docs/DESIGN.md`: how the screens look and why. Read before changing `web/`
 - `docs/DATABASE.md`: tables, why they look this way, known limits
 
 ## Rules that must never break
@@ -28,6 +29,7 @@ Read when relevant:
 - `src/Mowared.Infrastructure`: EF Core, PostgreSQL, migrations
 - `src/Mowared.Application`: use cases. `PurchasingService` stops at the draft and is what agent tools may call. `ApprovalService` is for signed-in managers only and must never reach agent code
 - `src/Mowared.Api`: endpoints, sign-in, roles
+- `web`: React screens. The build goes to `src/Mowared.Api/wwwroot` (not in git) and the API serves it
 - `tests/Mowared.Domain.Tests`: fast unit tests
 - `tests/Mowared.Integration.Tests`: real PostgreSQL, creates and drops its own database
 
@@ -35,6 +37,9 @@ Read when relevant:
 
 ```powershell
 .\start.cmd              # starts Docker, the database and the API, then opens the browser
+npm run build --prefix web   # type check and build the screens
+npm run e2e --prefix web     # browser tests, own database and port 7181, needs Chrome
+npm run dev --prefix web     # live reload on http://localhost:5173, needs the API running
 docker compose up -d     # PostgreSQL on localhost:5432, needs Docker Desktop running
 dotnet build
 dotnet test
