@@ -5,6 +5,7 @@ using Mowared.Api;
 using Mowared.Application;
 using Mowared.Domain;
 using Mowared.Infrastructure;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +75,7 @@ internal sealed class KnownErrorHandler(IProblemDetailsService problems) : IExce
             DomainException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             ConflictException => StatusCodes.Status409Conflict,
+            _ when IsDatabaseUnavailable(exception) => StatusCodes.Status503ServiceUnavailable,
             _ => 0,
         };
         if (status == 0) return false;
@@ -81,8 +83,17 @@ internal sealed class KnownErrorHandler(IProblemDetailsService problems) : IExce
         return await problems.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = http,
-            ProblemDetails = { Status = status, Detail = exception.Message },
+            ProblemDetails = { Status = status, Detail = status == StatusCodes.Status503ServiceUnavailable
+                ? "The database is not available. Try again in a moment." : exception.Message },
         });
+    }
+
+    /// <summary>EF Core wraps connection errors, so look through the inner exceptions.</summary>
+    private static bool IsDatabaseUnavailable(Exception? exception)
+    {
+        for (; exception is not null; exception = exception.InnerException)
+            if (exception is NpgsqlException { IsTransient: true }) return true;
+        return false;
     }
 }
 

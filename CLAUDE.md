@@ -34,6 +34,7 @@ Read when relevant:
 ## Commands
 
 ```powershell
+.\start.cmd              # starts Docker, the database and the API, then opens the browser
 docker compose up -d     # PostgreSQL on localhost:5432, needs Docker Desktop running
 dotnet build
 dotnet test
@@ -45,6 +46,8 @@ Demo users (local only): `engineer`, `officer` and `manager` at `nile.test` and 
 
 ## Working notes
 
+- The development machine has 8 GB of RAM. Do not run the API, builds and test suites at the same time: processes get killed.
+- If sign-in returns 503, the database is down, usually because Docker Desktop was closed. Run `start.cmd`.
 - Every change to a purchase takes the lock in `PurchaseStore.LockAsync`, then reads, then writes, and adds an audit entry in the same save.
 - A new table must also get row-level security and grants in its migration. A test fails if it does not.
 - The contractor and user always come from `CurrentUser`, never from the request body.

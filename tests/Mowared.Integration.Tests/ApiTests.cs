@@ -224,6 +224,15 @@ public sealed class ApiTests(DatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task Stopped_database_gives_a_clear_503()
+    {
+        await using var app = new TestApp(fixture, connection: "Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=2");
+        var response = await SignIn(Client(app), "a@example.test");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Contains("database is not available", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Health_is_public() =>
         Assert.Equal(HttpStatusCode.OK, (await Client(_app).GetAsync("/health")).StatusCode);
 }

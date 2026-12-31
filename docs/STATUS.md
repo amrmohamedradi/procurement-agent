@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-- **Done:** milestone 1, and milestone 2 in the API: sites, materials, suppliers, requests, RFQ rounds, manual quotes, comparison, drafts, decisions, orders, deliveries and audit export. 94 tests pass (30 unit, 64 on PostgreSQL 17).
+- **Done:** milestone 1, and milestone 2 in the API: sites, materials, suppliers, requests, RFQ rounds, manual quotes, comparison, drafts, decisions, orders, deliveries and audit export. 95 tests pass (30 unit, 65 on PostgreSQL 17).
 - **Next:** the React screens for milestone 2, Arabic (right to left) and English. The main one is the manager's one-minute decision screen.
 
 ## Milestones

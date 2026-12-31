@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Mowared.Integration.Tests;
 
@@ -14,14 +15,15 @@ public sealed class TestClock : TimeProvider
 }
 
 /// <summary>The real API on the test database, with a clock that tests can move.</summary>
-public sealed class TestApp(DatabaseFixture fixture, int signInAttempts = 100_000) : WebApplicationFactory<Program>
+public sealed class TestApp(DatabaseFixture fixture, int signInAttempts = 100_000, string? connection = null) : WebApplicationFactory<Program>
 {
     public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder host) => host
         .UseEnvironment("Testing")
-        .UseSetting("ConnectionStrings:App", fixture.AppConnection)
+        .UseSetting("ConnectionStrings:App", connection ?? fixture.AppConnection)
         .UseSetting("SignIn:AttemptsPerMinute", signInAttempts.ToString())
+        .ConfigureLogging(logging => logging.ClearProviders()) // expected errors would fill the Windows event log
         .ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
