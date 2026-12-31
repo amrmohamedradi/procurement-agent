@@ -24,8 +24,13 @@ public static class UserEndpoints
             .RequireAuthorization(Roles.Managers);
         group.MapGet("/", async (MowaredDbContext db, CancellationToken cancellationToken) =>
             (await db.Users.AsNoTracking().OrderBy(u => u.Email).ToListAsync(cancellationToken)).Select(UserResponse.From));
-        group.MapPost("/", CreateAsync);
-        group.MapPost("/{id:guid}/deactivate", DeactivateAsync);
+        // In the public demo anyone can be the manager, and could lock everyone else out.
+        var changes = group.MapGroup("").AddEndpointFilter(async (context, next) =>
+            context.HttpContext.RequestServices.GetRequiredService<IConfiguration>().IsPublicDemo()
+                ? TypedResults.Problem("Accounts cannot be changed in the public demo.", statusCode: StatusCodes.Status403Forbidden)
+                : await next(context));
+        changes.MapPost("/", CreateAsync);
+        changes.MapPost("/{id:guid}/deactivate", DeactivateAsync);
     }
 
     private static async Task<Results<Created<UserResponse>, ProblemHttpResult>> CreateAsync(

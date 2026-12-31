@@ -12,6 +12,7 @@ using Mowared.Infrastructure;
 namespace Mowared.Api;
 
 public sealed record SignInRequest(string? Email, string? Password);
+public sealed record DemoResponse(string? Password);
 public sealed record UserResponse(Guid Id, string Email, string DisplayName, UserRole Role, bool IsActive)
 {
     public static UserResponse From(User user) => new(user.Id, user.Email, user.DisplayName, user.Role, user.IsActive);
@@ -68,6 +69,9 @@ public static class Authentication
         });
     }
 
+    /// <summary>One shared site with invented data that anyone may enter. Emptied every night.</summary>
+    public static bool IsPublicDemo(this IConfiguration configuration) => configuration.GetValue("PublicDemo", false);
+
     private static Task Status(RedirectContext<CookieAuthenticationOptions> context, int status)
     {
         context.Response.StatusCode = status;
@@ -104,14 +108,21 @@ public static class Authentication
     {
         var group = app.MapGroup("/api/auth").WithTags("Authentication");
         group.MapPost("/sign-in", SignInAsync).AllowAnonymous().RequireRateLimiting(SignInLimit);
-        group.MapPost("/sign-out", async (HttpContext http, CurrentUser current, MowaredDbContext db) =>
+        group.MapPost("/sign-out", async (HttpContext http, CurrentUser current, MowaredDbContext db, IConfiguration configuration) =>
         {
-            // Also makes copies of the cookie useless, on every device.
-            current.User.EndSessions();
-            await db.SaveChangesAsync(http.RequestAborted);
+            // Also makes copies of the cookie useless, on every device. In the public demo everyone shares
+            // three accounts, so one visitor leaving must not sign the others out.
+            if (!configuration.IsPublicDemo())
+            {
+                current.User.EndSessions();
+                await db.SaveChangesAsync(http.RequestAborted);
+            }
             await http.SignOutAsync();
             return TypedResults.NoContent();
         });
+        // The public demo's password is public on purpose. Everywhere else this is null.
+        group.MapGet("/demo", (IConfiguration configuration) =>
+            TypedResults.Ok(new DemoResponse(configuration.IsPublicDemo() ? configuration["DemoPassword"] : null))).AllowAnonymous();
         group.MapGet("/me", (CurrentUser current) => TypedResults.Ok(UserResponse.From(current.User)));
     }
 

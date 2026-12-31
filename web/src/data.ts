@@ -13,6 +13,8 @@ export function setUser(client: QueryClient, user: User | null) {
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
   client.setQueryData(['me'], user)
 }
+/** The password of the public demo. null on every other installation. */
+export const useDemo = () => useQuery({ queryKey: ['demo'], staleTime: Infinity, queryFn: () => get<{ password: string | null }>('/auth/demo') }).data?.password ?? null
 export const useRequests = () => useQuery({ queryKey: ['requests'], queryFn: () => get<PurchaseRequest[]>('/requests') })
 export const useRequest = (id: string) => useQuery({ queryKey: ['requests', id], queryFn: () => get<PurchaseRequest>(`/requests/${id}`) })
 export const useComparison = (id: string) =>

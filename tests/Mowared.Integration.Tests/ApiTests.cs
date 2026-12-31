@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,7 @@ public sealed class ApiTests(DatabaseFixture fixture)
         app.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
 
     private sealed record Team(Guid ContractorId, User Engineer, User Officer, User Manager);
+    private sealed record DemoBody(string? Password);
     private sealed record UserBody(Guid Id, string Email, string DisplayName, string Role, bool IsActive);
 
     private async Task<Team> CreateTeam()
@@ -127,6 +129,38 @@ public sealed class ApiTests(DatabaseFixture fixture)
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/auth/sign-out", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/auth/me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Restarting_the_app_keeps_people_signed_in()
+    {
+        var team = await CreateTeam();
+        var cookie = (await SignIn(Client(_app), team.Officer.Email)).Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        await using (var db = fixture.OpenAsOwner()) Assert.NotEmpty(await db.DataProtectionKeys.ToListAsync());
+
+        await using var restarted = new TestApp(fixture);
+        var client = restarted.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+        client.DefaultRequestHeaders.Add("Cookie", cookie);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/auth/me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Public_demo_shows_its_password_and_visitors_cannot_lock_each_other_out()
+    {
+        Assert.Null((await Client(_app).GetFromJsonAsync<DemoBody>("/api/auth/demo"))!.Password);
+
+        var team = await CreateTeam();
+        await using var demo = _app.WithWebHostBuilder(host => host.UseSetting("PublicDemo", "true").UseSetting("DemoPassword", Password));
+        var (first, second) = (Client(demo), Client(demo));
+        Assert.Equal(Password, (await first.GetFromJsonAsync<DemoBody>("/api/auth/demo"))!.Password);
+        foreach (var visitor in new[] { first, second })
+            Assert.Equal(HttpStatusCode.OK, (await SignIn(visitor, team.Manager.Email)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await first.PostAsync($"/api/users/{team.Officer.Id}/deactivate", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await first.PostAsJsonAsync("/api/users", NewUser("x@example.test"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await first.PostAsync("/api/auth/sign-out", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await first.GetAsync("/api/auth/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/api/auth/me")).StatusCode);
     }
 
     [Fact]

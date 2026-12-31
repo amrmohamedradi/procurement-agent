@@ -1,0 +1,31 @@
+name: Demo database
+
+# Empties the public demo and fills it again, so quotes are never expired and nothing a visitor wrote stays.
+# Only this job knows the owner's password. The website does not.
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 * * *" # 3 or 4 at night in Cairo
+
+permissions:
+  contents: read
+
+concurrency: demo-database
+
+jobs:
+  reset:
+    if: vars.DEMO_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --no-launch-profile --project src/Mowared.Api -- --reset-demo
+        env:
+          PublicDemo: "true"
+          DemoPassword: demo-password-123
+          ConnectionStrings__Owner: ${{ secrets.DEMO_OWNER_CONNECTION }}
+          ConnectionStrings__App: ${{ secrets.DEMO_APP_CONNECTION }}

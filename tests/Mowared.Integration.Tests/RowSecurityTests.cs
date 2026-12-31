@@ -59,6 +59,7 @@ public class RowSecurityTests(DatabaseFixture fixture)
     [InlineData("UPDATE decisions SET kind = 'Approved'")]
     [InlineData("DELETE FROM audit_entries")]
     [InlineData("UPDATE users SET role = 'Manager'")]
+    [InlineData("DELETE FROM data_protection_keys")]
     [InlineData("INSERT INTO contractors (id, name, vat_rate) VALUES (gen_random_uuid(), 'x', 0)")]
     public async Task App_login_cannot_weaken_the_protections(string sql)
     {
@@ -72,7 +73,7 @@ public class RowSecurityTests(DatabaseFixture fixture)
         await using var db = fixture.OpenAsOwner();
         var unprotected = await db.Database.SqlQuery<string>($"""
             SELECT c.relname::text AS "Value" FROM pg_class c
-            WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname <> '__EFMigrationsHistory'
+            WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname NOT IN ('__EFMigrationsHistory', 'data_protection_keys')
               AND NOT (c.relrowsecurity AND EXISTS (
                   SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polcmd = '*'
                     AND pg_get_expr(p.polqual, c.oid) = pg_get_expr(p.polwithcheck, c.oid)

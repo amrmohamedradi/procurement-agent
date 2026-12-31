@@ -1,0 +1,9 @@
+**/bin
+**/obj
+**/node_modules
+**/test-results
+.git
+.vs
+src/Mowared.Api/wwwroot
+web/fonts/thmanyah-sans
+**/appsettings.Development.json

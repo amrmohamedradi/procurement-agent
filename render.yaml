@@ -1,0 +1,24 @@
+# The public demo on Render's free plan. The database is on Neon. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: mowared
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # CI also rebuilds the demo database first
+    envVars:
+      - key: ASPNETCORE_HTTP_PORTS
+        value: "10000"
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED # Render ends HTTPS and forwards plain HTTP
+        value: "true"
+      - key: PublicDemo
+        value: "true"
+      - key: DemoPassword # public on purpose: the sign-in page gives it to everyone
+        value: demo-password-123
+      - key: SignIn__AttemptsPerMinute # visitors can share one address behind the proxy
+        value: "60"
+      - key: ConnectionStrings__App # the limited login, never the owner
+        sync: false
+      - key: Gemini__ApiKey
+        sync: false

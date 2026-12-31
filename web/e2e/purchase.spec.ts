@@ -289,3 +289,11 @@ test('page addresses return the app, unknown API addresses stay 404', async ({ r
   expect(page.headers()['content-security-policy']).toContain("default-src 'self'")
   expect((await request.get('/api/nothing')).status()).toBe(404)
 })
+
+test('a visitor enters the public demo with one click and cannot change its accounts', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^مدير/ }).click()
+  await page.getByRole('link', { name: 'الفريق' }).click()
+  await expect(page.getByText('officer@nile.test')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
+})

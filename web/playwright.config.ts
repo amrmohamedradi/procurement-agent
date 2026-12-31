@@ -22,7 +22,7 @@ export default defineConfig({
     url: `${url}/health`, ignoreHTTPSErrors: true, timeout: 120_000, reuseExistingServer: !process.env.CI,
     env: {
       Gemini__Endpoint: 'http://127.0.0.1:7182', Gemini__ApiKey: 'not-a-real-key',
-      ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: url, SignIn__AttemptsPerMinute: '1000', Gemini__ReadingsPerMinute: '100', Renewals__EveryMinutes: '0',
+      ASPNETCORE_ENVIRONMENT: 'Development', PublicDemo: 'true', ASPNETCORE_URLS: url, SignIn__AttemptsPerMinute: '1000', Gemini__ReadingsPerMinute: '100', Renewals__EveryMinutes: '0',
       ConnectionStrings__Owner: `${database};Username=mowared;Password=mowared_dev`,
       ConnectionStrings__App: `${database};Username=mowared_web;Password=mowared_web_dev`,
     },
