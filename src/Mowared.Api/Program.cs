@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Mowared.Api;
@@ -14,12 +15,17 @@ var builder = WebApplication.CreateBuilder(args);
 string Connection(string name) => builder.Configuration.GetConnectionString(name)
     ?? throw new InvalidOperationException($"Connection string '{name}' is missing.");
 
-// "dotnet run -- --setup-database" prepares the database and exits. Development does it on every start.
-var setupOnly = args.Contains("--setup-database");
+// "--setup-database" prepares the database and exits. Development does it on every start.
+// "--reset-demo" empties the public demo first. It refuses to run anywhere else.
+var publicDemo = builder.Configuration.IsPublicDemo();
+var resetDemo = args.Contains("--reset-demo");
+var setupOnly = resetDemo || args.Contains("--setup-database");
+if (resetDemo && !publicDemo) throw new InvalidOperationException("--reset-demo deletes all data and needs PublicDemo=true.");
 if (setupOnly || builder.Environment.IsDevelopment())
 {
+    if (resetDemo) await DatabaseSetup.DeleteEverythingAsync(Connection("Owner"));
     await DatabaseSetup.MigrateAsync(Connection("Owner"), Connection("App"));
-    if (builder.Environment.IsDevelopment() && builder.Configuration["DemoPassword"] is { } password)
+    if ((publicDemo || builder.Environment.IsDevelopment()) && builder.Configuration["DemoPassword"] is { } password)
     {
         var hasher = new PasswordHasher<User>();
         await DatabaseSetup.SeedDemoAsync(Connection("Owner"), user => hasher.HashPassword(user, password), DateTimeOffset.UtcNow);
@@ -28,6 +34,8 @@ if (setupOnly || builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddDbContext<MowaredDbContext>((_, options) => options.UseMowaredDatabase(Connection("App")));
+// Kept in the database, because a host may replace the disk on every restart and that would sign everyone out.
+builder.Services.AddDataProtection().SetApplicationName("Mowared").PersistKeysToDbContext<MowaredDbContext>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PurchaseStore>();
 builder.Services.AddScoped<PurchasingService>();

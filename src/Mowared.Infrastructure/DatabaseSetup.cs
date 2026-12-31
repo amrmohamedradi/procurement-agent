@@ -37,6 +37,16 @@ public static class DatabaseSetup
         await apply.ExecuteNonQueryAsync();
     }
 
+    /// <summary>Deletes everything. Only the public demo calls it, so that each day starts with fresh, unexpired quotes.</summary>
+    public static async Task DeleteEverythingAsync(string ownerConnection)
+    {
+        await using var connection = new NpgsqlConnection(ownerConnection);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT USAGE ON SCHEMA public TO PUBLIC", connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
     /// <summary>Two demo contractors with one user per role and sample purchases. Skips what already exists.</summary>
     public static async Task SeedDemoAsync(string ownerConnection, Func<User, string> hashPassword, DateTimeOffset now)
     {

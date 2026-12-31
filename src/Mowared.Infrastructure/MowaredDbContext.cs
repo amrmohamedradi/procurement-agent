@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Mowared.Domain;
@@ -11,7 +12,7 @@ public interface ITenantContext
     Guid? ContractorId { get; }
 }
 
-public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options, ITenantContext tenant) : DbContext(options)
+public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options, ITenantContext tenant) : DbContext(options), IDataProtectionKeyContext
 {
     internal Guid? CurrentContractorId => tenant.ContractorId;
 
@@ -31,6 +32,9 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<Delivery> Deliveries => Set<Delivery>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    /// <summary>The keys that protect the sign-in cookie. They belong to the app, not to a contractor.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -202,6 +206,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            if (entry is { Entity: DataProtectionKey, State: EntityState.Added }) continue; // the app's own, and only new ones
             var owner = entry.Entity switch
             {
                 TenantEntity row => row.ContractorId,

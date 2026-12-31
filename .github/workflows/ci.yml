@@ -58,3 +58,50 @@ jobs:
       - run: dotnet dev-certs https
       - run: dotnet build ../src/Mowared.Api
       - run: npm run e2e
+
+  # Runs the real image the way the host does: production settings, behind a proxy, and a database owner without superuser rights.
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: admin
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 20
+    env:
+      PublicDemo: "true"
+      DemoPassword: demo-password-123
+      ConnectionStrings__Owner: Host=localhost;Database=demo;Username=demo_owner;Password=owner-password;GSS Encryption Mode=Disable
+      ConnectionStrings__App: Host=localhost;Database=demo;Username=demo_web;Password=web-password;GSS Encryption Mode=Disable
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mowared .
+      - run: |
+          psql -h localhost -U postgres -c "CREATE ROLE demo_owner LOGIN CREATEROLE PASSWORD 'owner-password'" -c "CREATE DATABASE demo OWNER demo_owner"
+        env:
+          PGPASSWORD: admin
+      - name: Fill the demo twice, because the second time has something to delete
+        run: |
+          for i in 1 2; do
+            docker run --rm --network host -e PublicDemo -e DemoPassword -e ConnectionStrings__Owner -e ConnectionStrings__App mowared --reset-demo
+          done
+      - name: Refuses to delete anything outside the demo
+        run: "! docker run --rm --network host -e PublicDemo=false -e ConnectionStrings__Owner -e ConnectionStrings__App mowared --reset-demo"
+      - run: docker run -d --name app --network host --memory 512m -e ASPNETCORE_HTTP_PORTS=10000 -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true -e PublicDemo -e DemoPassword -e ConnectionStrings__App mowared
+      - name: The site works
+        run: |
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:10000/health
+          curl -fsS http://localhost:10000/ | grep -q '<div id="root">'
+          cookie=$(curl -fsS -D - -o /dev/null -H 'X-Forwarded-Proto: https' -H 'Content-Type: application/json' -d '{"email":"manager@nile.test","password":"demo-password-123"}' http://localhost:10000/api/auth/sign-in | grep -io '__Host-mowared=[^;]*')
+          test "$(curl -fsS -H "Cookie: $cookie" -H 'X-Forwarded-Proto: https' http://localhost:10000/api/requests | jq length)" = 20
+      - if: failure()
+        run: docker logs app
+
+  # Last, so a new version never reaches the demo before its tables do. The host waits for this check.
+  demo:
+    needs: [test, screens, container]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/demo.yml
+    secrets: inherit
