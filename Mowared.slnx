@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mowared.Domain/Mowared.Domain.csproj" />
+    <Project Path="src/Mowared.Infrastructure/Mowared.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mowared.Domain.Tests/Mowared.Domain.Tests.csproj" />
+    <Project Path="tests/Mowared.Integration.Tests/Mowared.Integration.Tests.csproj" />
+  </Folder>
+</Solution>
