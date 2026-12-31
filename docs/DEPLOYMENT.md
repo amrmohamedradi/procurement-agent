@@ -35,7 +35,7 @@ So a break-in through the website still cannot switch off row-level security or 
 ## Set it up again
 
 1. Neon: create a project in Frankfurt with PostgreSQL 17. Copy the **direct** connection, not the pooled one: the app sets the contractor on the connection, and a shared pool can hand that connection to another request.
-2. GitHub: add the two secrets as .NET connection strings (`Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`). For the app login choose a new name and a long random password. Set the variable `DEMO_ENABLED` to `true`, then run "Demo database".
+2. GitHub: add the two secrets as .NET connection strings (`Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull;GSS Encryption Mode=Disable`). For the app login choose a new name and a long random password. Set the variable `DEMO_ENABLED` to `true`, then run "Demo database".
 3. Render: New > Blueprint, choose this repository. It asks for `ConnectionStrings__App` and `Gemini__ApiKey`.
 
 ## Limits

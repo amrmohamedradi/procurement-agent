@@ -73,8 +73,8 @@ jobs:
     env:
       PublicDemo: "true"
       DemoPassword: demo-password-123
-      ConnectionStrings__Owner: Host=localhost;Database=demo;Username=demo_owner;Password=owner-password
-      ConnectionStrings__App: Host=localhost;Database=demo;Username=demo_web;Password=web-password
+      ConnectionStrings__Owner: Host=localhost;Database=demo;Username=demo_owner;Password=owner-password;GSS Encryption Mode=Disable
+      ConnectionStrings__App: Host=localhost;Database=demo;Username=demo_web;Password=web-password;GSS Encryption Mode=Disable
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t mowared .

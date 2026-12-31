@@ -206,6 +206,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            if (entry is { Entity: DataProtectionKey, State: EntityState.Added }) continue; // the app's own, and only new ones
             var owner = entry.Entity switch
             {
                 TenantEntity row => row.ContractorId,
