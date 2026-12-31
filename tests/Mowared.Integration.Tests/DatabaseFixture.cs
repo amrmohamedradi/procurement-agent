@@ -15,8 +15,10 @@ public sealed class DatabaseFixture : IAsyncLifetime
         ?? "Host=localhost;Port=5432;Username=mowared;Password=mowared_dev")
     { Database = $"mowared_test_{Guid.NewGuid():N}" }.ConnectionString;
 
+    // Logins belong to the whole server, so each run gets its own and test runs can overlap.
+    private readonly string _login = $"mowared_test_{Guid.NewGuid():N}";
     public string AppConnection => new NpgsqlConnectionStringBuilder(OwnerConnection)
-        { Username = "mowared_web_test", Password = "mowared_web_test" }.ConnectionString;
+        { Username = _login, Password = "test-only" }.ConnectionString;
 
     /// <summary>Connects the way the running app does: limited login, one contractor.</summary>
     public MowaredDbContext Open(Guid? contractorId) => new(
@@ -27,12 +29,21 @@ public sealed class DatabaseFixture : IAsyncLifetime
     public MowaredDbContext OpenAsOwner(Guid? contractorId = null) =>
         DatabaseSetup.OpenAsOwner(OwnerConnection, contractorId);
 
+    private TestApp? _app;
+    /// <summary>One app for all tests: starting it for each test was most of the run time.</summary>
+    public TestApp App => _app ??= new TestApp(this);
+
     public Task InitializeAsync() => DatabaseSetup.MigrateAsync(OwnerConnection, AppConnection);
 
     public async Task DisposeAsync()
     {
+        if (_app is not null) await _app.DisposeAsync();
         await using var db = OpenAsOwner();
         await db.Database.EnsureDeletedAsync();
+        await using var server = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(OwnerConnection) { Database = "postgres" }.ConnectionString);
+        await server.OpenAsync();
+        await using var drop = new NpgsqlCommand($"DROP ROLE {_login}", server);
+        await drop.ExecuteNonQueryAsync();
     }
 }
 

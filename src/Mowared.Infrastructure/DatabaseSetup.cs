@@ -37,26 +37,40 @@ public static class DatabaseSetup
         await apply.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Two demo contractors with one user per role. Does nothing if data exists.</summary>
-    public static async Task SeedDemoAsync(string ownerConnection, Func<User, string> hashPassword)
+    /// <summary>Two demo contractors with one user per role and sample purchases. Skips what already exists.</summary>
+    public static async Task SeedDemoAsync(string ownerConnection, Func<User, string> hashPassword, DateTimeOffset now)
     {
-        await using (var check = OpenAsOwner(ownerConnection))
-            if (await check.Contractors.IgnoreQueryFilters().AnyAsync()) return;
-
         foreach (var (name, domain) in new[] { ("Nile Build", "nile.test"), ("Delta Contracting", "delta.test") })
         {
-            var contractor = new Contractor(name);
-            await using var db = OpenAsOwner(ownerConnection, contractor.Id);
-            db.Add(contractor);
-            foreach (var (mailbox, role) in new[]
-                     {
-                         ("engineer", UserRole.SiteEngineer), ("officer", UserRole.ProcurementOfficer), ("manager", UserRole.Manager),
-                     })
+            Guid? existing;
+            await using (var search = OpenAsOwner(ownerConnection))
+                existing = await search.Users.IgnoreQueryFilters().Where(u => u.Email == $"manager@{domain}")
+                    .Select(u => (Guid?)u.ContractorId).SingleOrDefaultAsync();
+
+            var contractor = existing is null ? new Contractor(name) : null;
+            await using var db = OpenAsOwner(ownerConnection, existing ?? contractor!.Id);
+            if (contractor is null)
             {
-                var user = new User(contractor.Id, $"{mailbox}@{domain}", $"{name} {mailbox}", role);
-                user.SetPasswordHash(hashPassword(user));
-                db.Add(user);
+                contractor = await db.Contractors.SingleAsync();
             }
+            else
+            {
+                db.Add(contractor);
+                foreach (var (mailbox, role) in new[]
+                         {
+                             ("engineer", UserRole.SiteEngineer), ("officer", UserRole.ProcurementOfficer), ("manager", UserRole.Manager),
+                         })
+                {
+                    var user = new User(contractor.Id, $"{mailbox}@{domain}", $"{name} {mailbox}", role);
+                    user.SetPasswordHash(hashPassword(user));
+                    db.Add(user);
+                }
+                await db.SaveChangesAsync();
+            }
+
+            if (await db.Materials.AnyAsync()) continue;
+            Task<User> Person(string mailbox) => db.Users.SingleAsync(u => u.Email == $"{mailbox}@{domain}");
+            DemoData.AddTo(db, contractor, await Person("engineer"), await Person("officer"), await Person("manager"), now);
             await db.SaveChangesAsync();
         }
     }

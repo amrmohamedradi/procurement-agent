@@ -21,7 +21,7 @@ public static class UserEndpoints
     public static void MapUsers(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/users").WithTags("Users")
-            .RequireAuthorization(policy => policy.RequireRole(nameof(UserRole.Manager)));
+            .RequireAuthorization(Roles.Managers);
         group.MapGet("/", async (MowaredDbContext db, CancellationToken cancellationToken) =>
             (await db.Users.AsNoTracking().OrderBy(u => u.Email).ToListAsync(cancellationToken)).Select(UserResponse.From));
         group.MapPost("/", CreateAsync);
@@ -35,7 +35,7 @@ public static class UserEndpoints
         var user = new User(current.User.ContractorId, request.Email, request.DisplayName, request.Role!.Value);
         user.SetPasswordHash(hasher.HashPassword(user, request.Password));
         var details = JsonSerializer.Serialize(new { user.Email, Role = user.Role.ToString() });
-        db.AddRange(user, AuditEntry.ByUser(current.User, "user.created", user, details, clock.GetUtcNow()));
+        db.AddRange(user, new AuditEntry(current.User, "user.created", user, details, clock.GetUtcNow()));
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -67,7 +67,7 @@ public static class UserEndpoints
         if (user.IsActive)
         {
             user.Deactivate();
-            db.Add(AuditEntry.ByUser(current.User, "user.deactivated", user, "{}", clock.GetUtcNow()));
+            db.Add(new AuditEntry(current.User, "user.deactivated", user, "{}", clock.GetUtcNow()));
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

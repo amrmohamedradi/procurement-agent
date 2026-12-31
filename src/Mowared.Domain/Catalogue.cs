@@ -29,7 +29,7 @@ public sealed class Material : TenantEntity
         Code = Required(code, "Code");
         NameAr = Required(nameAr, "Arabic name");
         NameEn = Required(nameEn, "English name");
-        DefaultUnit = defaultUnit;
+        DefaultUnit = Defined(defaultUnit, "Unit");
     }
 }
 

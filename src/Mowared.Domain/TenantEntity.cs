@@ -20,6 +20,10 @@ public abstract class TenantEntity
     protected static string Required(string value, string field) =>
         string.IsNullOrWhiteSpace(value) ? throw new DomainException($"{field} is required.") : Storable(value, field)!.Trim();
 
+    /// <summary>JSON such as "Rejected, AnotherRound" parses into a number that no name stands for.</summary>
+    protected static T Defined<T>(T value, string field) where T : struct, Enum =>
+        Enum.IsDefined(value) ? value : throw new DomainException($"{field} is not a known value.");
+
     /// <summary>PostgreSQL text cannot hold the NUL character.</summary>
     protected static string? Storable(string? value, string field) =>
         value?.Contains('\0') == true ? throw new DomainException($"{field} contains an invalid character.") : value;

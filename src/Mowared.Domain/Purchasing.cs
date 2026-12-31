@@ -1,8 +1,15 @@
 namespace Mowared.Domain;
 
-/// <summary>What a site needs: "40 tonnes of 16mm rebar, at this site, by this date".</summary>
-public sealed class MaterialRequest : TenantEntity
+/// <summary>Anything that belongs to one purchase. Its history can be exported by RequestId.</summary>
+public interface IPartOfRequest
 {
+    Guid RequestId { get; }
+}
+
+/// <summary>What a site needs: "40 tonnes of 16mm rebar, at this site, by this date".</summary>
+public sealed class MaterialRequest : TenantEntity, IPartOfRequest
+{
+    Guid IPartOfRequest.RequestId => Id;
     public Guid SiteId { get; private set; }
     public Guid MaterialId { get; private set; }
     public Guid RequestedByUserId { get; private set; }
@@ -20,7 +27,8 @@ public sealed class MaterialRequest : TenantEntity
             throw new DomainException("Site and material must belong to the requester's contractor.");
         if (quantity <= 0) throw new DomainException("Quantity must be positive.");
         Storable(quantity, "Quantity");
-        Units.Convert(quantity, unit, material.DefaultUnit); // rejects e.g. rebar in cubic metres
+        if (neededBy < CairoTime.Today(now)) throw new DomainException("The needed-by date has passed.");
+        Units.Convert(quantity, Defined(unit, "Unit"), material.DefaultUnit); // rejects e.g. rebar in cubic metres
         RequestedByUserId = requestedBy.Id;
         SiteId = site.Id;
         MaterialId = material.Id;
@@ -32,7 +40,7 @@ public sealed class MaterialRequest : TenantEntity
 }
 
 /// <summary>One request for quote, sent to one supplier. "Another round" adds rows with a higher Round.</summary>
-public sealed class Rfq : TenantEntity
+public sealed class Rfq : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid SupplierId { get; private set; }
@@ -53,6 +61,13 @@ public sealed class Rfq : TenantEntity
     }
 }
 
+public enum QuoteProblem
+{
+    MissingPrice, MissingCurrency, MissingPriceUnit, MissingVat, MissingQuantity, MissingDeliveryCost,
+    MissingDeliveryDate, MissingValidity, MissingPaymentTerms, NotInEgp, Expired,
+    DeliveryDatePassed, WrongUnit, QuantityTooSmall, UnusableTotal,
+}
+
 /// <summary>Terms as the supplier stated them. Null means "not stated": never replace it with a guess.</summary>
 public sealed record QuoteTerms(
     decimal? UnitPrice,
@@ -66,7 +81,11 @@ public sealed record QuoteTerms(
     DateTimeOffset? ValidUntil,
     string? PaymentTerms);
 
-public sealed class Quote : TenantEntity
+/// <summary>
+/// One answer to an RFQ. Never edited: a correction is a new quote for the same RFQ, and the newest
+/// one from each supplier counts. That keeps the full history.
+/// </summary>
+public sealed class Quote : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid RfqId { get; private set; }
@@ -85,7 +104,49 @@ public sealed class Quote : TenantEntity
             throw new DomainException("Currency must be a 3-letter code such as EGP.");
         RequestId = rfq.RequestId;
         RfqId = rfq.Id;
-        Terms = terms;
+        if (terms.PriceUnit is { } priceUnit) Defined(priceUnit, "Price unit");
+        if (terms.QuantityUnit is { } quantityUnit) Defined(quantityUnit, "Quantity unit");
+        if (terms.UnitPrice <= 0 || terms.Quantity <= 0)
+            throw new DomainException("Price and quantity must be positive. Leave them empty if not stated.");
+        if (terms.DeliveryCost < 0) throw new DomainException("Delivery cost cannot be negative.");
+        // The database stores moments in UTC.
+        Terms = terms with { ValidUntil = terms.ValidUntil?.ToUniversalTime() };
         ReceivedAt = now;
     }
+
+    /// <summary>Everything that stops this quote from being bought. Empty means it can be compared.</summary>
+    public IReadOnlyList<QuoteProblem> FindProblems(MaterialRequest request, decimal vatRate, DateTimeOffset now)
+    {
+        var problems = new List<QuoteProblem>();
+        void Check(bool isProblem, QuoteProblem problem) { if (isProblem) problems.Add(problem); }
+
+        Check(Terms.UnitPrice is null, QuoteProblem.MissingPrice);
+        Check(Terms.Currency is null, QuoteProblem.MissingCurrency);
+        Check(Terms.PriceUnit is null, QuoteProblem.MissingPriceUnit);
+        Check(Terms.PriceIncludesVat is null, QuoteProblem.MissingVat);
+        Check(Terms.Quantity is null || Terms.QuantityUnit is null, QuoteProblem.MissingQuantity);
+        Check(Terms.DeliveryCost is null, QuoteProblem.MissingDeliveryCost);
+        Check(Terms.DeliveryDate is null, QuoteProblem.MissingDeliveryDate);
+        Check(Terms.ValidUntil is null, QuoteProblem.MissingValidity);
+        Check(string.IsNullOrWhiteSpace(Terms.PaymentTerms), QuoteProblem.MissingPaymentTerms);
+
+        Check(Terms.Currency is not (null or "EGP"), QuoteProblem.NotInEgp);
+        Check(Terms.ValidUntil <= now, QuoteProblem.Expired);
+        Check(Terms.DeliveryDate < CairoTime.Today(now), QuoteProblem.DeliveryDatePassed);
+        var wrongUnit = (Terms.PriceUnit is { } priceUnit && !Units.CanConvert(priceUnit, request.Unit))
+            || (Terms.QuantityUnit is { } unit && !Units.CanConvert(unit, request.Unit));
+        Check(wrongUnit, QuoteProblem.WrongUnit);
+        Check(!wrongUnit && Terms is { Quantity: { } quantity, QuantityUnit: { } quantityUnit }
+            && Units.Convert(quantity, quantityUnit, request.Unit) < request.Quantity, QuoteProblem.QuantityTooSmall);
+
+        if (problems.Count == 0)
+            try { CostFor(request, vatRate); }
+            catch (DomainException) { problems.Add(QuoteProblem.UnusableTotal); }
+        return problems;
+    }
+
+    /// <summary>Cost of the requested quantity. Call only when FindProblems is empty.</summary>
+    public LandedCost CostFor(MaterialRequest request, decimal vatRate) => LandedCost.Calculate(
+        request.Quantity, request.Unit, Terms.UnitPrice!.Value, Terms.PriceUnit!.Value,
+        Terms.PriceIncludesVat!.Value, vatRate, Terms.DeliveryCost!.Value);
 }

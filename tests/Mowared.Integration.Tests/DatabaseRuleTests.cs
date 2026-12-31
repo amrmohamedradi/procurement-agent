@@ -29,7 +29,7 @@ public class DatabaseRuleTests(DatabaseFixture fixture)
         {
             var decision = new Decision(s.Draft, s.Manager, DecisionKind.Approved, "ok", Now);
             var order = new PurchaseOrder(decision, Now);
-            db.AddRange(decision, order, AuditEntry.ByUser(s.Manager, "approved", order, "{}", Now));
+            db.AddRange(decision, order, new AuditEntry(s.Manager, "approved", order, "{}", Now));
             await db.SaveChangesAsync();
         }
 
@@ -91,6 +91,8 @@ public class DatabaseRuleTests(DatabaseFixture fixture)
     [InlineData("DELETE FROM decisions")]
     [InlineData("UPDATE purchase_orders SET issued_at = now()")]
     [InlineData("DELETE FROM audit_entries")]
+    [InlineData("UPDATE quotes SET terms_unit_price = 1")]
+    [InlineData("DELETE FROM deliveries")]
     [InlineData("TRUNCATE audit_entries")]
     public async Task History_cannot_be_rewritten(string sql)
     {

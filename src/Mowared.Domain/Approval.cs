@@ -7,7 +7,7 @@ namespace Mowared.Domain;
 /// A purchase prepared for a manager. This is the furthest the agent can go.
 /// Price and terms are copied from the quote, so what was approved cannot change later.
 /// </summary>
-public sealed class PurchaseDraft : TenantEntity
+public sealed class PurchaseDraft : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid QuoteId { get; private set; }
@@ -32,21 +32,10 @@ public sealed class PurchaseDraft : TenantEntity
         if (quote.RequestId != request.Id)
             throw new DomainException("The quote answers a different request.");
 
-        if (quote.Terms is not
-            {
-                UnitPrice: { } unitPrice, Currency: { } currency, PriceUnit: { } priceUnit, PriceIncludesVat: { } includesVat,
-                Quantity: { } quantity, QuantityUnit: { } quantityUnit, DeliveryCost: { } delivery,
-                DeliveryDate: { } deliveryDate, ValidUntil: { } validUntil, PaymentTerms: { } paymentTerms,
-            })
-            throw new DomainException("The quote has missing fields. A person must complete it first.");
-
-        if (currency != "EGP") throw new DomainException("Only quotes in EGP can be compared and purchased.");
-        if (validUntil <= now) throw new DomainException("The quote has expired.");
-        if (Units.Convert(quantity, quantityUnit, request.Unit) < request.Quantity)
-            throw new DomainException("The quote does not cover the requested quantity.");
-
-        var cost = LandedCost.Calculate(
-            request.Quantity, request.Unit, unitPrice, priceUnit, includesVat, contractor.VatRate, delivery);
+        var problems = quote.FindProblems(request, contractor.VatRate, now);
+        if (problems.Count > 0)
+            throw new DomainException($"This quote cannot be purchased: {string.Join(", ", problems)}.");
+        var cost = quote.CostFor(request, contractor.VatRate);
 
         RequestId = request.Id;
         QuoteId = quote.Id;
@@ -56,9 +45,9 @@ public sealed class PurchaseDraft : TenantEntity
         Vat = cost.Vat;
         Delivery = cost.Delivery;
         Total = cost.Total;
-        DeliveryDate = deliveryDate;
-        PaymentTerms = Required(paymentTerms, "Payment terms");
-        ValidUntil = validUntil;
+        DeliveryDate = quote.Terms.DeliveryDate!.Value;
+        PaymentTerms = quote.Terms.PaymentTerms!.Trim();
+        ValidUntil = quote.Terms.ValidUntil!.Value;
         CreatedAt = now;
     }
 }
@@ -66,7 +55,7 @@ public sealed class PurchaseDraft : TenantEntity
 public enum DecisionKind { Approved, Rejected, AnotherRound }
 
 /// <summary>A manager's recorded choice. Creating one requires a User, which the agent never has.</summary>
-public sealed class Decision : TenantEntity
+public sealed class Decision : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid DraftId { get; private set; }
@@ -90,14 +79,14 @@ public sealed class Decision : TenantEntity
         RequestId = draft.RequestId;
         DraftId = draft.Id;
         DecidedByUserId = decidedBy.Id;
-        Kind = kind;
+        Kind = Defined(kind, "Decision");
         Note = Storable(note, "Note");
         DecidedAt = now;
     }
 }
 
 /// <summary>Exists only because of an approval. There is no other way to construct one.</summary>
-public sealed class PurchaseOrder : TenantEntity
+public sealed class PurchaseOrder : TenantEntity, IPartOfRequest
 {
     public Guid RequestId { get; private set; }
     public Guid DraftId { get; private set; }
@@ -117,5 +106,30 @@ public sealed class PurchaseOrder : TenantEntity
         DecisionId = decision.Id;
         DecisionKind = decision.Kind;
         IssuedAt = now;
+    }
+}
+
+/// <summary>When the goods really arrived. Compared with the promised date, this becomes the supplier's record.</summary>
+public sealed class Delivery : TenantEntity, IPartOfRequest
+{
+    public Guid RequestId { get; private set; }
+    public Guid OrderId { get; private set; }
+    public Guid RecordedByUserId { get; private set; }
+    public DateOnly DeliveredOn { get; private set; }
+    public DateTimeOffset RecordedAt { get; private set; }
+
+    private Delivery() { }
+
+    public Delivery(PurchaseOrder order, User recordedBy, DateOnly deliveredOn, DateTimeOffset now) : base(order.ContractorId)
+    {
+        if (recordedBy.ContractorId != ContractorId)
+            throw new DomainException("The order belongs to a different contractor.");
+        if (deliveredOn > CairoTime.Today(now)) throw new DomainException("A delivery cannot be recorded before it happens.");
+        if (deliveredOn < CairoTime.Today(order.IssuedAt)) throw new DomainException("A delivery cannot be earlier than its order.");
+        RequestId = order.RequestId;
+        OrderId = order.Id;
+        RecordedByUserId = recordedBy.Id;
+        DeliveredOn = deliveredOn;
+        RecordedAt = now;
     }
 }

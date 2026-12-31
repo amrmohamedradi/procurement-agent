@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Mowared.Api/Mowared.Api.csproj" />
+    <Project Path="src/Mowared.Application/Mowared.Application.csproj" />
     <Project Path="src/Mowared.Domain/Mowared.Domain.csproj" />
     <Project Path="src/Mowared.Infrastructure/Mowared.Infrastructure.csproj" />
   </Folder>

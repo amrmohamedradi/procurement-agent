@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL, 13 tables. Every table except `contractors` has a `contractor_id`.
+PostgreSQL, 14 tables. Every table except `contractors` has a `contractor_id`.
 
 ```mermaid
 erDiagram
@@ -18,6 +18,8 @@ erDiagram
     purchase_drafts ||--o| decisions : "decided by"
     users ||--o{ decisions : makes
     decisions ||--o| purchase_orders : "if approved"
+    purchase_orders ||--o| deliveries : "arrives as"
+    material_requests |o--o{ audit_entries : "history of"
     users |o--o{ audit_entries : "acts in"
 ```
 
@@ -30,7 +32,7 @@ With a `status` column, one wrong `UPDATE` approves a purchase. Here an order ha
 A normal key would accept an RFQ from contractor A to a supplier of contractor B. `(contractor_id, supplier_id)` makes that impossible.
 
 **A draft copies the price from the quote.**
-If the quote is corrected later, the record of what the manager approved stays the same.
+If the supplier sends a corrected quote later, the record of what the manager approved stays the same.
 
 **Missing quote fields are `NULL`.**
 `NULL` means "the supplier did not say". A quote with missing terms cannot become a draft until a person completes it.
@@ -46,7 +48,7 @@ This repeats some data, but prices and delivery history can never mix.
 | No approval of an expired quote | `Decision` constructor | `check_decision` trigger |
 | No order without an approval | `PurchaseOrder` constructor | Foreign key and check |
 | One decision per draft, one order per request | | Unique indexes |
-| Drafts, decisions, orders and audit never change | No setters | `write_once` triggers |
+| Quotes, drafts, decisions, orders, deliveries and audit never change | No setters | `write_once` triggers |
 | Rows never link across contractors | Constructors | Composite foreign keys |
 | A contractor changes only its own rows | `SaveChanges` guard, and `contractor_id` in every update | Row-level security |
 | A contractor reads only its own rows | EF Core query filters | Row-level security |

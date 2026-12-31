@@ -27,6 +27,7 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
     public DbSet<PurchaseDraft> PurchaseDrafts => Set<PurchaseDraft>();
     public DbSet<Decision> Decisions => Set<Decision>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<Delivery> Deliveries => Set<Delivery>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
@@ -111,8 +112,20 @@ public sealed class MowaredDbContext(DbContextOptions<MowaredDbContext> options,
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        Tenant<Delivery>(builder, e =>
+        {
+            e.HasIndex(x => x.OrderId).IsUnique();
+            References<Delivery, User>(e, x => new { x.ContractorId, x.RecordedByUserId });
+            e.HasOne<PurchaseOrder>().WithMany()
+                .HasForeignKey(x => new { x.ContractorId, x.OrderId, x.RequestId })
+                .HasPrincipalKey(x => new { x.ContractorId, x.Id, x.RequestId })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         Tenant<AuditEntry>(builder, e =>
         {
+            e.HasIndex(x => new { x.ContractorId, x.RequestId, x.OccurredAt });
+            References<AuditEntry, MaterialRequest>(e, x => new { x.ContractorId, x.RequestId });
             e.Property(x => x.DataJson).HasColumnType("jsonb");
             e.HasIndex(x => new { x.ContractorId, x.EntityId, x.OccurredAt });
             e.ToTable(t => t.HasCheckConstraint("ck_audit_entries_actor", "(actor_type = 'User') = (actor_user_id IS NOT NULL)"));

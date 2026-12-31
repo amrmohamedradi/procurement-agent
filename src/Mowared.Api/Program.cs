@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Mowared.Api;
+using Mowared.Application;
 using Mowared.Domain;
 using Mowared.Infrastructure;
 
@@ -18,19 +19,22 @@ if (setupOnly || builder.Environment.IsDevelopment())
     if (builder.Environment.IsDevelopment() && builder.Configuration["DemoPassword"] is { } password)
     {
         var hasher = new PasswordHasher<User>();
-        await DatabaseSetup.SeedDemoAsync(Connection("Owner"), user => hasher.HashPassword(user, password));
+        await DatabaseSetup.SeedDemoAsync(Connection("Owner"), user => hasher.HashPassword(user, password), DateTimeOffset.UtcNow);
     }
     if (setupOnly) return;
 }
 
 builder.Services.AddDbContext<MowaredDbContext>((_, options) => options.UseMowaredDatabase(Connection("App")));
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<PurchaseStore>();
+builder.Services.AddScoped<PurchasingService>();
+builder.Services.AddScoped<ApprovalService>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false); // 400, not 500, in Development too
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<KnownErrorHandler>();
 builder.Services.AddOpenApi();
 builder.AddMowaredAuthentication();
 
@@ -55,20 +59,29 @@ app.MapGet("/health", async (MowaredDbContext db, CancellationToken cancellation
     .AllowAnonymous();
 app.MapAuthentication();
 app.MapUsers();
+app.MapCatalogue();
+app.MapPurchases();
 
 app.Run();
 
-/// <summary>Broken business rules become 400 with their message. Everything else stays a plain 500.</summary>
-internal sealed class DomainExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
+/// <summary>Expected errors get a clear status and message. Everything else stays a plain 500.</summary>
+internal sealed class KnownErrorHandler(IProblemDetailsService problems) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not DomainException) return false;
-        http.Response.StatusCode = StatusCodes.Status400BadRequest;
+        var status = exception switch
+        {
+            DomainException => StatusCodes.Status400BadRequest,
+            NotFoundException => StatusCodes.Status404NotFound,
+            ConflictException => StatusCodes.Status409Conflict,
+            _ => 0,
+        };
+        if (status == 0) return false;
+        http.Response.StatusCode = status;
         return await problems.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = http,
-            ProblemDetails = { Status = StatusCodes.Status400BadRequest, Detail = exception.Message },
+            ProblemDetails = { Status = status, Detail = exception.Message },
         });
     }
 }

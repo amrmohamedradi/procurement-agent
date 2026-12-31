@@ -22,7 +22,7 @@ public sealed class User : TenantEntity
     {
         Email = Required(email, "Email").ToLowerInvariant();
         DisplayName = Required(displayName, "Display name");
-        Role = role;
+        Role = Defined(role, "Role");
     }
 
     public void SetPasswordHash(string hash)

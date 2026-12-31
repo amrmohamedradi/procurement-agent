@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -9,20 +8,12 @@ using Mowared.Domain;
 namespace Mowared.Integration.Tests;
 
 [Collection("database")]
-public sealed class ApiTests(DatabaseFixture fixture) : IDisposable
+public sealed class ApiTests(DatabaseFixture fixture)
 {
     private const string Password = "correct-horse-battery";
     private static readonly string Hash = new PasswordHasher<User>().HashPassword(null!, Password);
 
-    private readonly WebApplicationFactory<Program> _app = CreateApp(fixture, attempts: 1000);
-
-    private static WebApplicationFactory<Program> CreateApp(DatabaseFixture fixture, int attempts) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
-            .UseEnvironment("Testing")
-            .UseSetting("ConnectionStrings:App", fixture.AppConnection)
-            .UseSetting("SignIn:AttemptsPerMinute", attempts.ToString()));
-
-    public void Dispose() => _app.Dispose();
+    private readonly WebApplicationFactory<Program> _app = fixture.App;
 
     private static HttpClient Client(WebApplicationFactory<Program> app) =>
         app.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
@@ -225,7 +216,7 @@ public sealed class ApiTests(DatabaseFixture fixture) : IDisposable
     [Fact]
     public async Task Sign_in_attempts_are_limited()
     {
-        await using var app = CreateApp(fixture, attempts: 2);
+        await using var app = new TestApp(fixture, signInAttempts: 2);
         var client = Client(app);
         await SignIn(client, "a@example.test");
         await SignIn(client, "a@example.test");

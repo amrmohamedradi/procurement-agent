@@ -16,7 +16,9 @@ public sealed record LandedCost(decimal GoodsBeforeVat, decimal Vat, decimal Del
         if (vatRate is < 0 or >= 1) throw new DomainException("VAT rate must be between 0 and 1.");
 
         var cost = Split(quantity, quantityUnit, unitPrice, priceUnit, priceIncludesVat, vatRate, delivery);
-        return cost.Total < 100_000_000_000_000m ? cost : throw new DomainException("The total is too large.");
+        if (cost.GoodsBeforeVat <= 0) throw new DomainException("The total is too small.");
+        if (cost.Total >= 100_000_000_000_000m) throw new DomainException("The total is too large.");
+        return cost;
     }
 
     private static LandedCost Split(decimal quantity, Unit quantityUnit, decimal unitPrice, Unit priceUnit,

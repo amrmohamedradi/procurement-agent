@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Mowared.Infrastructure\Mowared.Infrastructure.csproj" />
+    <ProjectReference Include="..\Mowared.Application\Mowared.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

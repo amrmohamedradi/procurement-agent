@@ -67,6 +67,10 @@ namespace Mowared.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("occurred_at");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
                     b.HasKey("Id")
                         .HasName("pk_audit_entries");
 
@@ -78,6 +82,9 @@ namespace Mowared.Infrastructure.Migrations
 
                     b.HasIndex("ContractorId", "EntityId", "OccurredAt")
                         .HasDatabaseName("ix_audit_entries_contractor_id_entity_id_occurred_at");
+
+                    b.HasIndex("ContractorId", "RequestId", "OccurredAt")
+                        .HasDatabaseName("ix_audit_entries_contractor_id_request_id_occurred_at");
 
                     b.ToTable("audit_entries", null, t =>
                         {
@@ -164,6 +171,56 @@ namespace Mowared.Infrastructure.Migrations
                         .HasDatabaseName("ix_decisions_contractor_id_draft_id_request_id");
 
                     b.ToTable("decisions", (string)null);
+                });
+
+            modelBuilder.Entity("Mowared.Domain.Delivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ContractorId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("contractor_id");
+
+                    b.Property<DateOnly>("DeliveredOn")
+                        .HasColumnType("date")
+                        .HasColumnName("delivered_on");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_deliveries");
+
+                    b.HasAlternateKey("ContractorId", "Id")
+                        .HasName("ak_deliveries_contractor_id_id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deliveries_order_id");
+
+                    b.HasIndex("ContractorId", "RecordedByUserId")
+                        .HasDatabaseName("ix_deliveries_contractor_id_recorded_by_user_id");
+
+                    b.HasIndex("ContractorId", "OrderId", "RequestId")
+                        .HasDatabaseName("ix_deliveries_contractor_id_order_id_request_id");
+
+                    b.ToTable("deliveries", (string)null);
                 });
 
             modelBuilder.Entity("Mowared.Domain.Material", b =>
@@ -394,6 +451,9 @@ namespace Mowared.Infrastructure.Migrations
 
                     b.HasAlternateKey("ContractorId", "Id")
                         .HasName("ak_purchase_orders_contractor_id_id");
+
+                    b.HasAlternateKey("ContractorId", "Id", "RequestId")
+                        .HasName("ak_purchase_orders_contractor_id_id_request_id");
 
                     b.HasIndex("DecisionId")
                         .IsUnique()
@@ -709,6 +769,13 @@ namespace Mowared.Infrastructure.Migrations
                         .HasPrincipalKey("ContractorId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_audit_entries_users_contractor_id_actor_user_id");
+
+                    b.HasOne("Mowared.Domain.MaterialRequest", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId", "RequestId")
+                        .HasPrincipalKey("ContractorId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_audit_entries_material_requests_contractor_id_request_id");
                 });
 
             modelBuilder.Entity("Mowared.Domain.Decision", b =>
@@ -735,6 +802,32 @@ namespace Mowared.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_decisions_purchase_drafts_contractor_id_draft_id_request_id");
+                });
+
+            modelBuilder.Entity("Mowared.Domain.Delivery", b =>
+                {
+                    b.HasOne("Mowared.Domain.Contractor", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deliveries_contractors_contractor_id");
+
+                    b.HasOne("Mowared.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId", "RecordedByUserId")
+                        .HasPrincipalKey("ContractorId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deliveries_users_contractor_id_recorded_by_user_id");
+
+                    b.HasOne("Mowared.Domain.PurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("ContractorId", "OrderId", "RequestId")
+                        .HasPrincipalKey("ContractorId", "Id", "RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deliveries_purchase_orders_contractor_id_order_id_request_id");
                 });
 
             modelBuilder.Entity("Mowared.Domain.Material", b =>
