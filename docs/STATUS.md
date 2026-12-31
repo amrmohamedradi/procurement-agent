@@ -42,4 +42,5 @@ Last updated: 2026-12-31
 - MediatR is in the PRD but not used yet. Newer versions have a commercial licence, so check the terms before adding it.
 - Before deployment: store ASP.NET data-protection keys permanently, or every restart signs everyone out. Behind a proxy, configure forwarded headers, or the sign-in limit counts all users as one address.
 - A manager can create and deactivate users, but not reactivate them or reset a password.
+- Before deployment: ask ask@thmanyah.com whether serving Thmanyah Sans from a public site is fine. The licence allows websites, but also forbids letting visitors extract the font file.
 - The one-minute decision target in the PRD has not been measured with real people yet.

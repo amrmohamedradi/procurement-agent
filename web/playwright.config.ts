@@ -8,6 +8,7 @@ export default defineConfig({
   testDir: 'e2e',
   workers: 1,
   timeout: 60_000, // one test signs in three people
+  expect: { timeout: 15_000 }, // the first request to a cold server is slow
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {

@@ -6,6 +6,7 @@ import { ApiError } from './api'
 import { App } from './App'
 import { setUser } from './data'
 import { I18nProvider } from './i18n'
+import './fonts'
 import './styles.css'
 
 const client: QueryClient = new QueryClient({

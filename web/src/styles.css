@@ -8,7 +8,7 @@
 
 /* See docs/DESIGN.md. "marker" is the highlighter pen: it only ever means "recommended". */
 @theme {
-  --font-sans: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', sans-serif;
+  --font-sans: 'Thmanyah Sans', 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', sans-serif;
 
   --color-*: initial;
   --color-page: oklch(0.972 0.004 165);

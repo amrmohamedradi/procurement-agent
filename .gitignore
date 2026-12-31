@@ -488,3 +488,7 @@ node_modules/
 src/Mowared.Api/wwwroot/
 playwright-report/
 *.tsbuildinfo
+
+# Thmanyah font: the licence forbids uploading it
+web/fonts/*
+!web/fonts/README.md
